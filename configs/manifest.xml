@@ -24,4 +24,25 @@
             <instance>slot2</instance>
         </interface>
     </hal>
+    <!-- Built by scx35-common/hidl.mk but not declared there; the J1 relies
+         on both (K2HH accelerometer, CM36672P proximity, LCD backlight).
+         lights is -impl only (no service), hence passthrough. -->
+    <hal format="hidl">
+        <name>android.hardware.sensors</name>
+        <transport>hwbinder</transport>
+        <version>1.0</version>
+        <interface>
+            <name>ISensors</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <hal format="hidl">
+        <name>android.hardware.light</name>
+        <transport arch="32">passthrough</transport>
+        <version>2.0</version>
+        <interface>
+            <name>ILight</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
 </manifest>

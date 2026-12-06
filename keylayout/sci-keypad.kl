@@ -1,5 +1,7 @@
-key 116   POWER
-key 114   VOLUME_DOWN
+# Samsung Galaxy J1 (j13g): Spreadtrum keypad "sci-keypad" plus the power key.
+# sprd-scx35_j13g DTS: Volume Up/Down and the mechanical Home key are matrix
+# keys (Home = row 0/col 1, KEY_HOME); Power is reported on the same device.
 key 115   VOLUME_UP
-key 9     CAMERA
+key 114   VOLUME_DOWN
 key 102   HOME
+key 116   POWER

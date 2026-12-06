@@ -1,4 +1,6 @@
-# Samsung Galaxy Tab E 3G (SM-T561) modem / RIL
+# Samsung Galaxy J1 3G (SM-J100H) modem / RIL
+# Single-SIM values; scx35-common's libinit_sec raises the SIM counts on
+# the dual-SIM J100H/DS (from /proc/simslot_count).
 persist.ttydev=ttyVUART0
 
 persist.modem.w.enable=1
@@ -31,16 +33,17 @@ ro.telephony.ril.config=setPrefNwTypeOnUnsolConnected
 ro.ril.telephony.mqanelements=6
 persist.sys.sprd.modemreset=0
 
-# Display
-ro.sf.lcd_density=213
-ro.sf.lcd_width=129
-ro.sf.lcd_height=207
+# Display: 4.3" 480x800 WVGA, 56 x 94 mm active area
+ro.sf.lcd_density=240
+ro.sf.lcd_width=56
+ro.sf.lcd_height=94
 ro.product.hardware=PIKEAYOUNG2DTV_V1.0.0
 
-# Memory
+# Memory: 512 MB RAM -> 384 MB LZ4 zram (algorithm set in init.j13g.rc,
+# size applied by scx35-common swap.rc), swap eagerly
 ro.config.swappiness=100
-ro.config.zram.disksize=512M
+ro.config.zram.disksize=384M
 
-# Multi-user
-fw.max_users=3
-fw.show_multiuserui=1
+# Single user on a 512 MB phone
+fw.max_users=1
+fw.show_multiuserui=0

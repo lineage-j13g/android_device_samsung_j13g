@@ -1,5 +1,7 @@
-key 139    MENU           VIRTUAL
-key 102    HOME           VIRTUAL
-key 158    BACK           VIRTUAL
-key 217    SEARCH         VIRTUAL
+# Samsung Galaxy J1 (j13g): Zinitix BT432 touch panel "sec_touchscreen".
+# Its two capacitive keys arrive as key events from bt432_ts:
+# KEY_RECENT (Samsung's 254) and KEY_BACK.  The VIRTUAL flag gives them
+# haptic feedback and lets the touch code cancel a key that a swipe from
+# the panel crosses.
 key 254    APP_SWITCH     VIRTUAL
+key 158    BACK           VIRTUAL

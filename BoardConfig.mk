@@ -12,15 +12,20 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# 512 MB RAM: keep Android Go compiler filters (set before the include)
+TARGET_SCX35_LOW_RAM := true
+# J1 partition table differs from the SM-T561's: label by name (sepolicy/)
+TARGET_SCX35_DEVICE_BLOCK_LABELS := true
+
 # Inherit from SC8830 platform configuration
 -include device/samsung/scx35-common/BoardConfigCommon.mk
 
 # Inherit from the proprietary version
--include vendor/samsung/gtel3g/BoardConfigVendor.mk
+-include vendor/samsung/j13g/BoardConfigVendor.mk
 
 # Telephony / RIL
 BOARD_PROVIDES_LIBRIL := true
-TARGET_SYSTEM_PROP += device/samsung/gtel3g/system.prop
+TARGET_SYSTEM_PROP += device/samsung/j13g/system.prop
 
 # Legacy proprietary service compatibility
 TARGET_PROCESS_SDK_VERSION_OVERRIDE += \
@@ -28,16 +33,18 @@ TARGET_PROCESS_SDK_VERSION_OVERRIDE += \
     /system/vendor/bin/hw/android.hardware.media.omx@1.0-service=22
 
 # Device-specific VINTF and SELinux policy
-DEVICE_MANIFEST_FILE += device/samsung/gtel3g/configs/manifest.xml
+DEVICE_MANIFEST_FILE += device/samsung/j13g/configs/manifest.xml
 
 # Bootloader
-TARGET_BOOTLOADER_BOARD_NAME := SC7730SE
+TARGET_BOOTLOADER_BOARD_NAME := SC7727S
 
-# Partitions
+# Partitions (SM-J100H, 4 GB eMMC; sizes from unlegacy-devices j13g cm-14.1)
+# /system is ~1 GB, smaller than the Tab E's 1.5 GB: watch the system image
+# size (GApps, extra apps) - the build asserts on it.
 BOARD_BOOTIMAGE_PARTITION_SIZE := 16777216
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 16777216
-BOARD_SYSTEMIMAGE_PARTITION_SIZE := 1572864000
-BOARD_USERDATAIMAGE_PARTITION_SIZE := 5750390784
+BOARD_SYSTEMIMAGE_PARTITION_SIZE := 1090519040
+BOARD_USERDATAIMAGE_PARTITION_SIZE := 2445279232
 BOARD_CACHEIMAGE_PARTITION_SIZE := 209715200
 BOARD_CACHEIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_FLASH_BLOCK_SIZE := 131072
@@ -67,19 +74,29 @@ WIFI_DRIVER_NVRAM_PATH_PARAM := "/sys/module/dhd/parameters/nvram_path"
 WIFI_DRIVER_NVRAM_PATH := "/vendor/etc/wifi/nvram_net.txt"
 TARGET_NEEDS_NETD_DIRECT_CONNECT_RULE := true
 
-# Kernel
-TARGET_KERNEL_CONFIG := gtel3g_defconfig
-TARGET_KERNEL_SOURCE := kernel/samsung/gtel3g
+# Kernel: Linux 3.18.140 (android-3.18 + j13g board support)
+TARGET_KERNEL_SOURCE := kernel/samsung/j13g
+TARGET_KERNEL_CONFIG := j13g_defconfig
+# The 3.18 port is built and tested with GCC 4.9 (scx35-common defaults to
+# arm-eabi-4.8 for the 3.10 kernels).
+TARGET_KERNEL_CROSS_COMPILE_PREFIX := arm-linux-androideabi-
+KERNEL_TOOLCHAIN := $(shell pwd)/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9/bin
+# Boot image layout of the j13g (matches its working recovery image):
+# kernel @ +0x8000, ramdisk @ +0x01000000, tags @ +0x100, 2K pages, and a
+# Spreadtrum dt.img (scx35-common dtbToolCM; DTBs carry sprd,sc-id 8830/0..3)
+# appended with --dt.  S-Boot passes the hardware command line itself.
+BOARD_KERNEL_CMDLINE := console=ttyS1,115200n8
+BOARD_KERNEL_TAGS_OFFSET := 0x00000100
 
-# Resolution
-TARGET_SCREEN_HEIGHT := 1280
-TARGET_SCREEN_WIDTH := 800
+# Resolution (4.3" WVGA)
+TARGET_SCREEN_HEIGHT := 800
+TARGET_SCREEN_WIDTH := 480
 
 # Assert
-TARGET_OTA_ASSERT_DEVICE := SM-T561,SM-T560,gtel3g,gtelwifi,gtel3gxx,gtelwifixx
+TARGET_OTA_ASSERT_DEVICE := SM-J100H,j13g,j13gxx
 
 # Graphics
-# SPRD HWC does not request framebuffer dithering on gtel3g.
+# SPRD HWC does not request framebuffer dithering (24-bit panel).
 # Avoid polling the Mali frequency from the framebuffer post path.
 USE_SPRD_DITHER := false
 
@@ -95,5 +112,12 @@ TARGET_USES_SENSORS_WRAPPER := true
 TARGET_LD_SHIM_LIBS += \
  	/system/vendor/lib/egl/libGLES_mali.so|libion_shim.so
 
+# Low RAM (512 MB): Android Go build, small malloc footprint
+MALLOC_SVELTE := true
+
+# SELinux (j13g block devices and sysfs nodes)
+BOARD_SEPOLICY_DIRS += device/samsung/j13g/sepolicy
+
 # Recovery
-TARGET_RECOVERY_FSTAB := device/samsung/gtel3g/rootdir/fstab.sc8830
+TARGET_RECOVERY_FSTAB := device/samsung/j13g/rootdir/fstab.sc8830
+TARGET_RECOVERY_PIXEL_FORMAT := "BGRA_8888"

@@ -1,0 +1,5 @@
+# Samsung Galaxy J1 (j13g): wired headset buttons ("headset-keyboard",
+# sprd headset driver on the SC2723 codec).
+key 226   HEADSETHOOK
+key 115   VOLUME_UP
+key 114   VOLUME_DOWN

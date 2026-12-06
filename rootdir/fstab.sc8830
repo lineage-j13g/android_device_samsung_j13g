@@ -1,22 +1,30 @@
-# Android fstab file.
+# Android fstab file for the Samsung Galaxy J1 3G (SM-J100H, j13g).
 # The filesystem that contains the filesystem checker binary (typically /system) cannot
 # specify MF_CHECK, and must come before any filesystems that do specify MF_CHECK
+#
+# Partition names are the j13g's (sprd-sdhci.3 = eMMC): system, userdata,
+# CSC (cache), efs, KERNEL, RECOVERY - as in the j13g TWRP fstab.  prodnv
+# and HIDDEN are not listed there, so they are nofail.  Device paths for vold
+# are those of the 3.18 kernel: sprd-sdhci.0 = microSD (mmc1),
+# f5116000.usb = DWC OTG.
 # <src>                                         <mnt_point>  <type>  <mnt_flags and options>             <fs_mgr_flags>
 
-/dev/block/platform/sprd-sdhci.3/by-name/SYSTEM   /system      ext4 ro,errors=panic                                    	                        	wait
-/dev/block/platform/sprd-sdhci.3/by-name/userdata /data        ext4 nosuid,nodev,noatime,noauto_da_alloc,journal_async_commit,errors=panic	wait,check,encryptable=footer
-/dev/block/platform/sprd-sdhci.3/by-name/userdata /data        f2fs nosuid,nodev,noatime,discard,inline_xattr,inline_data wait,check,encryptable=footer
-/dev/block/platform/sprd-sdhci.3/by-name/CSC      /cache       ext4 nosuid,nodev,noatime,noauto_da_alloc,journal_async_commit,errors=panic	wait,check
-/dev/block/platform/sprd-sdhci.3/by-name/CSC      /cache       f2fs nosuid,nodev,noatime,discard,inline_xattr,inline_data wait,check
-/dev/block/platform/sprd-sdhci.3/by-name/efs	  /efs         ext4 nosuid,nodev,noatime,noauto_da_alloc,journal_async_commit,errors=panic	wait,check
-/dev/block/platform/sprd-sdhci.3/by-name/prodnv   /productinfo ext4 nosuid,nodev,noatime,noauto_da_alloc,journal_async_commit,errors=panic	wait,check
+/dev/block/platform/sprd-sdhci.3/by-name/system   /system      ext4 ro,errors=panic                                                             wait
+/dev/block/platform/sprd-sdhci.3/by-name/userdata /data        ext4 nosuid,nodev,noatime,noauto_da_alloc,journal_async_commit,errors=panic wait,check,formattable,encryptable=footer
+/dev/block/platform/sprd-sdhci.3/by-name/userdata /data        f2fs nosuid,nodev,noatime,discard,inline_xattr,inline_data                  wait,check,formattable,encryptable=footer
+/dev/block/platform/sprd-sdhci.3/by-name/CSC      /cache       ext4 nosuid,nodev,noatime,noauto_da_alloc,journal_async_commit,errors=panic wait,check,formattable
+/dev/block/platform/sprd-sdhci.3/by-name/CSC      /cache       f2fs nosuid,nodev,noatime,discard,inline_xattr,inline_data                  wait,check,formattable
+/dev/block/platform/sprd-sdhci.3/by-name/efs      /efs         ext4 nosuid,nodev,noatime,noauto_da_alloc,journal_async_commit,errors=panic wait,check
+/dev/block/platform/sprd-sdhci.3/by-name/prodnv   /productinfo ext4 nosuid,nodev,noatime,noauto_da_alloc,journal_async_commit,errors=panic wait,check,nofail
 
 # Boot partitions
-/dev/block/platform/sprd-sdhci.3/by-name/KERNEL   /boot	       emmc defaults										recoveryonly
-/dev/block/platform/sprd-sdhci.3/by-name/HIDDEN   /preload     ext4 defaults										recoveryonly
-/dev/block/platform/sprd-sdhci.3/by-name/RECOVERY /recovery    emmc defaults										recoveryonly
+/dev/block/platform/sprd-sdhci.3/by-name/KERNEL   /boot        emmc defaults                                                                recoveryonly
+/dev/block/platform/sprd-sdhci.3/by-name/RECOVERY /recovery    emmc defaults                                                                recoveryonly
+/dev/block/platform/sprd-sdhci.3/by-name/HIDDEN   /preload     ext4 defaults                                                                recoveryonly,nofail
 
 # VOLD
-/devices/sprd-sdhci.0/mmc_host/mmc1*              auto         auto defaults										voldmanaged=sdcard1:auto,encryptable=userdata
-/devices/f5116000.usb/usb*                        auto         auto defaults										voldmanaged=usb:auto
-/dev/block/zram0                                  auto	       swap defaults										notrim
+/devices/sprd-sdhci.0/mmc_host/mmc1*              auto         auto defaults                                                                voldmanaged=sdcard1:auto,encryptable=userdata
+/devices/f5116000.usb/usb*                        auto         auto defaults                                                                voldmanaged=usb:auto
+
+# zram swap (size and LZ4 are set before swapon_all: swap.rc, init.j13g.rc)
+/dev/block/zram0                                  none         swap defaults                                                                notrim
