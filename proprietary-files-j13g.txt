@@ -1,0 +1,36 @@
+# Samsung Galaxy J1 (SM-J100H) specific blobs, extracted from a J100H stock
+# system (reference: unlegacy-devices/android_vendor_samsung_j13g-2, cm-13.0).
+# Everything else comes from the shared scx35 list, proprietary-files.txt.
+
+# Camera: J1 sensor drivers/tuning (SR200PC20, SR130PC20) live in the HAL
+# and ISP library, so the T561 ones cannot be used.  The HAL is loaded by
+# hardware/sprd's camera.sc8830 wrapper; blob_fixup applies the ELF
+# compatibility fixups, but not the T561-only DCAM preview-buffer patch.
+lib/hw/camera.sc8830.so:lib/hw/camera.vendor.sc8830.so
+lib/libisp.so
+lib/libmorpho_easy_hdr.so
+lib/libuvdenoise.so
+
+# Sensors: K2HH accelerometer + CM36672P proximity (the T561 HAL has no
+# proximity sensor), loaded through the sensors wrapper
+lib/hw/sensors.sc8830.so:lib/hw/sensors.vendor.sc8830.so
+
+# Wi-Fi: BCM43430A1 firmware and the J1's NVRAM calibration
+etc/wifi/bcmdhd_apsta.bin
+etc/wifi/bcmdhd_mfg.bin
+etc/wifi/bcmdhd_sta.bin
+etc/wifi/nvram_mfg.txt
+etc/wifi/nvram_net.txt
+
+# Bluetooth: BCM43430A1 patch RAM.  libbt-vendor picks the file in
+# /vendor/firmware whose name starts with the chip name, so the Samsung
+# file name (shared with the Grand Neo) is fine as is.
+vendor/firmware/BCM43430A1_001.002.009.0015.0000_01_Samsung_GrandNeo_VE_2-STOPBIT_TEST_ONLY.hcd
+
+# Audio calibration for the J1 speaker/earpiece/mics; its tiny_hw.xml
+# routes use the j13g codec controls (e.g. "Linein Speaker Mute Switch").
+# scx35-common's copies are disabled by SCX35_DEVICE_AUDIO_CONFIGS.
+etc/audio_hw.xml
+etc/audio_para
+etc/codec_pga.xml
+etc/tiny_hw.xml

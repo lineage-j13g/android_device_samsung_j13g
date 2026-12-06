@@ -1,32 +1,17 @@
+# Shared scx35 (SC8830) userspace, extracted from an SM-T561 (gtel3g) stock
+# system: these are the Pie-tested blobs of the gtel3g lineage-16.0 tree
+# (Mali r4p1, OMX/VSP codecs, Spreadtrum RIL/GPS/engineering services),
+# patched by blob_fixup in extract-files.sh.
+# J1-specific blobs are in proprietary-files-j13g.txt.
+#
 
 # Graphics rendering
 lib/libboost.so|cb2998bffba982c3d27d3b0d764c262851242abf
 lib/egl/libGLES_mali.so
 
-# WiFi
-etc/wifi/bcmdhd_apsta.bin
-etc/wifi/bcmdhd_mfg.bin
-etc/wifi/bcmdhd_sta.bin
-etc/wifi/nvram_mfg.txt
-etc/wifi/nvram_net.txt
-
-# Bluetooth
-vendor/firmware/BCM43430A1_001.002.009.0022.0000_Samsung_TabE_SM-T561_TEST_ONLY.hcd
-
 # RIL
 bin/phoneserver
 lib/libreference-ril_sp.so
-
-# Camera
-cameradata/datapattern_420sp.yuv
-cameradata/datapattern_front_420sp.yuv
-lib/libisp.so
-lib/libmorpho_easy_hdr.so
-lib/libuvdenoise.so
-
-# HAL
-lib/hw/camera.sc8830.so:lib/hw/camera.vendor.sc8830.so
-lib/hw/sensors.sc8830.so:lib/hw/sensors.vendor.sc8830.so
 
 # Legacy Spreadtrum proprietary blobs
 bin/gpsd
@@ -35,6 +20,8 @@ lib/libsprd_agps_agent.so
 lib/hw/gps.default.so
 lib/libfactoryutil.so
 lib/libatparser.so
+# VBC audio EQ: the j13g cm-13.0 vendor has none, so the T561 one stands in.
+# Replace it with /system/vendor/firmware/vbc_eq from a J100H dump.
 vendor/firmware/vbc_eq|b57c498ab33a64fef1cbadc5198092fdcda068f4
 bin/macloader
 bin/nvitemd

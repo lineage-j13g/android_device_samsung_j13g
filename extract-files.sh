@@ -7,7 +7,7 @@
 
 set -e
 
-DEVICE=gtel3g
+DEVICE=j13g
 VENDOR=samsung
 
 MY_DIR="${BASH_SOURCE%/*}"
@@ -88,7 +88,7 @@ blob_fixup()
 
         lib/egl/libGLES_mali.so)
             #
-            # T561 stock Mali r403:
+            # Shared scx35 Mali r4p1 (T561 stock build "r403"):
             #
             #   /system/lib/libboost.so
             #       -> /vendor/lib/libboost.so
@@ -112,7 +112,8 @@ blob_fixup()
                 "  camera: using $("${PATCHELF_BIN}" --version)"
 
             #
-            # Stock T561 camera HAL links against libskia.so.
+            # This is the J1 (SM-J100H) camera HAL.  Like the T561 one
+            # it links against libskia.so.
             # Android 9 vendor HAL does not need it.
             #
             if has_needed "${FILE}" "libskia.so"; then
@@ -130,7 +131,7 @@ blob_fixup()
             fi
 
             #
-            # Stock T561 camera HAL does not contain a direct
+            # The stock camera HAL does not contain a direct
             # MemoryHeapIon DT_NEEDED entry.
             #
             # Add our private legacy implementation.
@@ -180,12 +181,12 @@ blob_fixup()
             fi
 
             #
-            # Force the two DCAM preview buffers used by the
-            # legacy raw recording path.
+            # gtel3g also patches the T561 HAL to force two DCAM
+            # preview buffers for the legacy raw recording path
+            # (patch-camera.py).  Its byte patterns do not exist in the
+            # J1 HAL, which is a different build; an equivalent patch,
+            # if J1 recording needs one, has to be found on device.
             #
-            must python3 \
-                "${MY_DIR}/blob-patches/patch-camera.py" \
-                "${FILE}"
 
             #
             # Final validation.
@@ -231,18 +232,18 @@ blob_fixup()
 #
 # Arguments:
 #
-#   ./extract-files.sh
-#       extract from a stock device through adb
+#   ./extract-files.sh /path/to/sm-t561-system /path/to/sm-j100h-system
+#       proprietary-files.txt (shared scx35 blobs) from an unpacked
+#       SM-T561 stock system, proprietary-files-j13g.txt from an
+#       unpacked SM-J100H stock system
 #
-#   ./extract-files.sh /path/to/system-dump
-#       extract from an unpacked stock system
+#   ./extract-files.sh /path/to/sm-t561-system adb
+#       J1 blobs from a connected J1 through adb
 #
-#   ./extract-files.sh /path/to/system-dump --kang
-#
-#   ./extract-files.sh --no-cleanup /path/to/system-dump
+#   ./extract-files.sh --kang ... | --no-cleanup ... | --section NAME ...
 #
 
-SRC=adb
+SOURCES=()
 CLEAN_VENDOR=true
 EXTRACT_ARGS=()
 
@@ -274,7 +275,7 @@ while [ "$#" -gt 0 ]; do
             ;;
 
         *)
-            SRC="${1}"
+            SOURCES+=("${1}")
             ;;
 
     esac
@@ -291,9 +292,19 @@ setup_vendor \
     "${CLEAN_VENDOR}"
 
 
+if [ "${#SOURCES[@]}" -ne 2 ]; then
+    echo "usage: $0 [options] <sm-t561-system> <sm-j100h-system|adb>" >&2
+    exit 1
+fi
+
 extract \
     "${MY_DIR}/proprietary-files.txt" \
-    "${SRC}" \
+    "${SOURCES[0]}" \
+    "${EXTRACT_ARGS[@]}"
+
+extract \
+    "${MY_DIR}/proprietary-files-j13g.txt" \
+    "${SOURCES[1]}" \
     "${EXTRACT_ARGS[@]}"
 
 

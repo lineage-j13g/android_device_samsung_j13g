@@ -7,7 +7,7 @@
 
 set -e
 
-DEVICE=gtel3g
+DEVICE=j13g
 VENDOR=samsung
 
 MY_DIR="${BASH_SOURCE%/*}"
@@ -18,7 +18,12 @@ fi
 LINEAGE_ROOT="${MY_DIR}/../../.."
 OUTDIR="${LINEAGE_ROOT}/vendor/${VENDOR}/${DEVICE}"
 
-PROPRIETARY_LIST="${MY_DIR}/proprietary-files.txt"
+# Shared scx35 blobs (from an SM-T561 system) and J1-specific blobs (from
+# an SM-J100H system) end up in the same vendor/samsung/j13g tree.
+PROPRIETARY_LISTS=(
+    "${MY_DIR}/proprietary-files.txt"
+    "${MY_DIR}/proprietary-files-j13g.txt"
+)
 
 BLOBS_MK="${OUTDIR}/${DEVICE}-vendor-blobs.mk"
 PRODUCT_MK="${OUTDIR}/${DEVICE}-vendor.mk"
@@ -29,7 +34,7 @@ mkdir -p "${OUTDIR}"
 
 
 #
-# Parse proprietary-files.txt and generate:
+# Parse proprietary-files.txt + proprietary-files-j13g.txt and generate:
 #
 #   repository:
 #       proprietary/bin/foo
@@ -46,13 +51,15 @@ mkdir -p "${OUTDIR}"
 #       -> system/vendor/*
 #
 mapfile -t BLOBS < <(
-    python3 - "${PROPRIETARY_LIST}" <<'PY'
+    python3 - "${PROPRIETARY_LISTS[@]}" <<'PY'
 from pathlib import Path
 import sys
 
-path = Path(sys.argv[1])
+lines = []
+for path in map(Path, sys.argv[1:]):
+    lines += path.read_text().splitlines()
 
-for raw in path.read_text().splitlines():
+for raw in lines:
     line = raw.strip()
 
     if not line or line.startswith("#"):
