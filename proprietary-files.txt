@@ -1,0 +1,55 @@
+
+# Graphics rendering
+lib/libboost.so|cb2998bffba982c3d27d3b0d764c262851242abf
+lib/egl/libGLES_mali.so
+
+# WiFi
+etc/wifi/bcmdhd_apsta.bin
+etc/wifi/bcmdhd_mfg.bin
+etc/wifi/bcmdhd_sta.bin
+etc/wifi/nvram_mfg.txt
+etc/wifi/nvram_net.txt
+
+# Bluetooth
+vendor/firmware/BCM43430A1_001.002.009.0022.0000_Samsung_TabE_SM-T561_TEST_ONLY.hcd
+
+# RIL
+bin/phoneserver
+lib/libreference-ril_sp.so
+
+# Camera
+cameradata/datapattern_420sp.yuv
+cameradata/datapattern_front_420sp.yuv
+lib/libisp.so
+lib/libmorpho_easy_hdr.so
+lib/libuvdenoise.so
+
+# HAL
+lib/hw/camera.sc8830.so:lib/hw/camera.vendor.sc8830.so
+lib/hw/sensors.sc8830.so:lib/hw/sensors.vendor.sc8830.so
+
+# Legacy Spreadtrum proprietary blobs
+bin/gpsd
+bin/gps.cer
+lib/libsprd_agps_agent.so
+lib/hw/gps.default.so
+lib/libfactoryutil.so
+lib/libatparser.so
+vendor/firmware/vbc_eq|b57c498ab33a64fef1cbadc5198092fdcda068f4
+bin/macloader
+bin/nvitemd
+bin/refnotify
+bin/at_distributor
+bin/engpc
+bin/ext_data.sh
+bin/ext_kill.sh
+bin/ext_symlink.sh
+lib/libsecnativefeature.so
+lib/libomission_avoidance.so
+lib/libomx_aacdec_sprd.so
+lib/libomx_mp3dec_sprd.so
+lib/libomx_avcdec_hw_sprd.so|b111be1cb906eadb6e6ff24af0ec1e5d6a348aed
+lib/libomx_avcenc_hw_sprd.so|f42ecf44c0479444d9ae48f57be5ceec0072ce07
+lib/libomx_vpxdec_hw_sprd.so|076a79bd0babd2609eb4e12d7c9934ce160eec8e
+lib/libomx_m4vh263dec_hw_sprd.so|b1efd4676f1a9199869891ea3a6305bf127d693a
+lib/libomx_m4vh263enc_hw_sprd.so|8c95262297046e7f29fdaf237e14931c36dc642e
