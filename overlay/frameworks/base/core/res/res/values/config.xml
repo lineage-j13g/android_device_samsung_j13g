@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!--
-         Keep a larger free-memory reserve on SM-T561 so kswapd starts
-         reclaim before foreground allocations enter direct reclaim.
-    -->
-    <integer name="config_extraFreeKbytesAbsolute">24576</integer>
+
+    <!-- No ambient light sensor on the J1 (proximity only, CM36672P).
+         (Pie's name for what older trees called config_enableAutoBrightness.) -->
+    <bool name="config_automatic_brightness_available">false</bool>
+
+    <!-- Capacitive Recents/Back and mechanical Home: no navigation bar -->
+    <bool name="config_showNavigationBar">false</bool>
+
+    <!-- 512 MB RAM: smaller task snapshots / recents -->
+    <bool name="config_lowRamTaskSnapshotsAndRecents">true</bool>
 </resources>

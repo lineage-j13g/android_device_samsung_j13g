@@ -20,6 +20,9 @@
 <!-- power_profile.xml for scx35 board -->
 
 <device name="Android">
+    <!-- Samsung Galaxy J1 (SM-J100H): 1850 mAh battery, SC7727S CPU table.
+         Per-component currents are carried over from the SM-T561 (same
+         platform); measure on a J1 to refine screen/radio values. -->
     <item name="none">0</item>
     <item name="screen.on">96</item>
     <item name="screen.full">187</item>
@@ -38,33 +41,21 @@
         <value>2.4</value>
     </array>
     <array name="cpu.speeds">
-        <value>729600</value>
+        <!-- SC7727S (scx30g) cpufreq table of the j13g 3.18 kernel -->
         <value>768000</value>
-        <value>800000</value>
-        <value>960000</value>
-        <value>1036800</value>
-        <value>1190400</value>
+        <value>1000000</value>
         <value>1200000</value>
-        <value>1300000</value>
-        <value>1363200</value>
-        <value>1536000</value>
     </array>
     <item name="cpu.idle">2.4</item>
     <item name="wakeup.power">0.15</item>
     <item name="cpu.awake">25</item>
     <array name="cpu.active">
-	<value>19</value>
-	<value>29</value>
-	<value>39</value>
-	<value>48</value>
-	<value>58</value>
-	<value>68</value>
+        <!-- Tab E (SC7730SE) currents at the nearest frequencies -->
+        <value>29</value>
+        <value>53</value>
         <value>78</value>
-        <value>87</value>
-        <value>112</value>
-        <value>127</value>
     </array>
-    <item name="battery.capacity">5000</item>
+    <item name="battery.capacity">1850</item>
     <array name="wifi.batchedscan">
         <value>.0002</value>
         <value>.002</value>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Samsung Galaxy J1 (j13g) hardware keys. -->
+<resources>
+    <!-- Home (1) + Back (2) + App switch (16) + Volume rocker (64):
+         mechanical Home, capacitive Recents/Back, volume keys -->
+    <integer name="config_deviceHardwareKeys">83</integer>
+
+    <!-- Only the mechanical Home key wakes the device -->
+    <integer name="config_deviceHardwareWakeKeys">1</integer>
+</resources>
