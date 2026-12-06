@@ -36,4 +36,4 @@ apply_series() {
 apply_series frameworks/base frameworks_base
 apply_series packages/providers/MediaProvider packages_providers_MediaProvider
 
-echo "All gtel3g source patches applied."
+echo "All j13g source patches applied."

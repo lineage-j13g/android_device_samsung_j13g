@@ -12,16 +12,35 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-LOCAL_PATH := device/samsung/gtel3g
+LOCAL_PATH := device/samsung/j13g
 
 # Telephony base
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
+
+# Android Go: 512 MB of RAM.  go_defaults_512 sets ro.config.low_ram=true,
+# the 512 MB dalvik heap and lmkd tuning.  SCX35_LOW_RAM makes
+# scx35-common skip its tablet heap, low_ram=false and "speed" dexopt
+# defaults; it must be set before scx35-common/common.mk is inherited.
+SCX35_LOW_RAM := true
+# The J1 ships its own audio calibration (audio_hw.xml, audio_para,
+# codec_pga.xml, tiny_hw.xml from proprietary-files-j13g.txt): its routes use
+# the j13g codec's controls.  Read by scx35-common/common.mk, so set first.
+SCX35_DEVICE_AUDIO_CONFIGS := true
+$(call inherit-product, $(SRC_TARGET_DIR)/product/go_defaults_512.mk)
+
+PRODUCT_PROPERTY_OVERRIDES += \
+	ro.config.low_ram=true \
+	ro.lmk.use_psi=false
+
+# AAPT: WVGA 240 dpi
+PRODUCT_AAPT_CONFIG := normal
+PRODUCT_AAPT_PREF_CONFIG := hdpi
 
 # Overlays
 DEVICE_PACKAGE_OVERLAYS += $(LOCAL_PATH)/overlay
 
 # Inherit from vendor tree
-$(call inherit-product-if-exists, vendor/samsung/gtel3g/gtel3g-vendor.mk)
+$(call inherit-product-if-exists, vendor/samsung/j13g/j13g-vendor.mk)
 
 # Inherit from SC8830 platform configuration
 $(call inherit-product, device/samsung/scx35-common/common.mk)
@@ -49,7 +68,7 @@ PRODUCT_COPY_FILES += \
 	$(LOCAL_PATH)/ril/init/data.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/data.rc \
 	$(LOCAL_PATH)/ril/init/dns.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/dns.rc \
 	$(LOCAL_PATH)/ril/init/engpc.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/engpc.rc \
-	$(LOCAL_PATH)/ril/init/gtel3g-ril.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/gtel3g-ril.rc \
+	$(LOCAL_PATH)/ril/init/j13g-ril.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/j13g-ril.rc \
 	$(LOCAL_PATH)/ril/init/kill_phone.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/kill_phone.rc \
 	$(LOCAL_PATH)/ril/init/modem_control.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/modem_control.rc \
 	$(LOCAL_PATH)/ril/init/modemd.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/modemd.rc \
@@ -60,14 +79,22 @@ PRODUCT_COPY_FILES += \
 	$(LOCAL_PATH)/ril/init/smd_symlink.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/smd_symlink.rc
 
 # Boot animation
-TARGET_SCREEN_HEIGHT := 1280
-TARGET_SCREEN_WIDTH := 800
+TARGET_SCREEN_HEIGHT := 800
+TARGET_SCREEN_WIDTH := 480
 
-# Keylayouts
+# Keylayouts and input device configuration.  Input names on the 3.18
+# kernel: sci-keypad (Volume, Home, Power), sec_touchscreen (Zinitix BT432
+# panel + capacitive Recents/Back keys), headset-keyboard.
 PRODUCT_COPY_FILES += \
 	$(LOCAL_PATH)/keylayout/sec_touchscreen.kl:$(TARGET_COPY_OUT_VENDOR)/usr/keylayout/sec_touchscreen.kl \
-	$(LOCAL_PATH)/keylayout/samsung-keypad.kl:$(TARGET_COPY_OUT_VENDOR)/usr/keylayout/samsung-keypad.kl \
-	$(LOCAL_PATH)/keylayout/sci-keypad.kl:$(TARGET_COPY_OUT_VENDOR)/usr/keylayout/sci-keypad.kl
+	$(LOCAL_PATH)/keylayout/sci-keypad.kl:$(TARGET_COPY_OUT_VENDOR)/usr/keylayout/sci-keypad.kl \
+	$(LOCAL_PATH)/keylayout/headset-keyboard.kl:$(TARGET_COPY_OUT_VENDOR)/usr/keylayout/headset-keyboard.kl \
+	$(LOCAL_PATH)/idc/sec_touchscreen.idc:$(TARGET_COPY_OUT_VENDOR)/usr/idc/sec_touchscreen.idc
+
+# j13g hardware: sysfs permissions, zram LZ4
+PRODUCT_COPY_FILES += \
+	$(LOCAL_PATH)/rootdir/init.j13g.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.j13g.rc
+
 
 # Media
 PRODUCT_PACKAGES += \
@@ -91,14 +118,14 @@ PRODUCT_PACKAGES += \
 $(call inherit-product, hardware/broadcom/wlan/bcmdhd/config/config-bcm.mk)
 
 # Set those variables here to overwrite the inherited values.
-PRODUCT_NAME := full_gtel3g
-PRODUCT_DEVICE := gtel3g
+PRODUCT_NAME := full_j13g
+PRODUCT_DEVICE := j13g
 PRODUCT_BRAND := samsung
 PRODUCT_MANUFACTURER := samsung
-PRODUCT_MODEL := SM-T561
+PRODUCT_MODEL := SM-J100H
 
 # Excluded hardware features
-PRODUCT_COPY_FILES += device/samsung/gtel3g/configs/permissions/gtel3g_excluded_hardware.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/gtel3g_excluded_hardware.xml
+PRODUCT_COPY_FILES += device/samsung/j13g/configs/permissions/j13g_excluded_hardware.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/j13g_excluded_hardware.xml
 
 # Root filesystem
 PRODUCT_PACKAGES += \

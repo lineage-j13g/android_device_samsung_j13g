@@ -1,26 +1,26 @@
 #!/system/bin/sh
 #
-# Samsung SM-T561 / gtel3g generic debug logger.
+# Samsung SM-J100H / j13g generic debug logger.
 #
 # Unfiltered logcat, kernel snapshots and rotating device-state snapshots.
 # Logs are stored directly in /cache; no archives are created.
 #
 # Manual start from the source tree:
 #   adb root
-#   adb push device/samsung/gtel3g/tools/debug/collect_t561_full_logs.sh /data/local/tmp/collect_t561_full_logs.sh
-#   adb shell chmod 0755 /data/local/tmp/collect_t561_full_logs.sh
-#   adb shell /system/bin/sh /data/local/tmp/collect_t561_full_logs.sh
+#   adb push device/samsung/j13g/tools/debug/collect_full_logs.sh /data/local/tmp/collect_full_logs.sh
+#   adb shell chmod 0755 /data/local/tmp/collect_full_logs.sh
+#   adb shell /system/bin/sh /data/local/tmp/collect_full_logs.sh
 #
 # Stop and collect:
 #   adb root
-#   adb shell touch /cache/t561-logs/current/STOP
-#   adb pull /cache/t561-logs .
+#   adb shell touch /cache/j13g-logs/current/STOP
+#   adb pull /cache/j13g-logs .
 #
 
 PATH=/sbin:/system/sbin:/system/bin:/system/xbin:/vendor/bin
 export PATH
 
-BASE=/cache/t561-logs
+BASE=/cache/j13g-logs
 CURRENT=$BASE/current
 PREVIOUS=$BASE/previous
 STOPFILE=$CURRENT/STOP
@@ -45,7 +45,7 @@ umask 022
 
 kmsg()
 {
-    echo "T561_DEBUG_LOGGER: $*" > /dev/kmsg 2>/dev/null
+    echo "J13G_DEBUG_LOGGER: $*" > /dev/kmsg 2>/dev/null
 }
 
 section()
@@ -136,7 +136,7 @@ start_logcat()
 
 prepare_log_directory()
 {
-    if [ "$BASE" != "/cache/t561-logs" ]; then
+    if [ "$BASE" != "/cache/j13g-logs" ]; then
         kmsg "unsafe log directory; aborting"
         exit 1
     fi
@@ -570,7 +570,7 @@ prepare_log_directory
     echo "logcat_rotate_kb=$LOGCAT_ROTATE_KB"
     echo "logcat_rotate_count=$LOGCAT_ROTATE_COUNT"
     echo "stop_file=$STOPFILE"
-    echo "pull_command=adb pull /cache/t561-logs ."
+    echo "pull_command=adb pull /cache/j13g-logs ."
 } > "$CURRENT/status.txt" 2>&1
 
 echo "$(date) logger started" \
@@ -633,7 +633,7 @@ save_crash_state \
     echo "capture_finished=$(date)"
     echo "elapsed_seconds=$(elapsed)"
     echo "result=complete"
-    echo "pull_command=adb pull /cache/t561-logs ."
+    echo "pull_command=adb pull /cache/j13g-logs ."
 } >> "$CURRENT/status.txt" 2>&1
 
 find "$BASE" -type f -exec chmod 0644 {} \; 2>/dev/null

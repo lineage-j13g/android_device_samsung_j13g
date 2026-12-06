@@ -1,4 +1,4 @@
-# Samsung Galaxy Tab E 3G (SM-T561) radio setup
+# Samsung Galaxy J1 3G (SM-J100H) radio setup
 
 on early-boot
     mkdir /dev/rpipe 0550 radio radio
