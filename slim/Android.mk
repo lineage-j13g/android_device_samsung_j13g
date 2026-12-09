@@ -10,8 +10,6 @@ LOCAL_MODULE := J13GRemovePackages
 LOCAL_MODULE_CLASS := APPS
 LOCAL_MODULE_TAGS := optional
 LOCAL_OVERRIDES_PACKAGES := \
-	AudioFX \
-	LiveWallpapersPicker \
 	LockClock \
 	TrebuchetQuickStep
 LOCAL_UNINSTALLABLE_MODULE := true
