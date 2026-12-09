@@ -22,6 +22,8 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 # scx35-common skip its tablet heap, low_ram=false and "speed" dexopt
 # defaults; it must be set before scx35-common/common.mk is inherited.
 SCX35_LOW_RAM := true
+# The j13g 3.10 kernel has no sdcardfs (Samsung's predates Pie): use FUSE.
+SCX35_NO_SDCARDFS := true
 # The J1 ships its own audio calibration (audio_hw.xml, audio_para,
 # codec_pga.xml, tiny_hw.xml from proprietary-files-j13g.txt): its routes use
 # the j13g codec's controls.  Read by scx35-common/common.mk, so set first.
