@@ -38,7 +38,7 @@ the ROM on the phone. The earlier 3.18.140 ACK port (branch
   * recovery pixel format `RGBX_8888` (sprdfb scans R,G,B,A byte order).
 * **Android Go:**
   * `go_defaults_512.mk`, `ro.config.low_ram=true`, `MALLOC_SVELTE`;
-  * 384 MB zram (the 3.10 zram has no selectable compressor);
+  * 384 MB zram swap (LZO; see *Performance* below);
   * low-RAM recents;
   * single user.
   * scx35-common opt-outs: `SCX35_LOW_RAM` drops the tablet dalvik heap and
@@ -83,6 +83,29 @@ the ROM on the phone. The earlier 3.18.140 ACK port (branch
     firmware and NVRAM, audio calibration). `SCX35_DEVICE_AUDIO_CONFIGS`
     keeps scx35-common from installing the T561 audio XMLs.
 
+## Performance on 512 MB RAM / 4 GB eMMC
+
+* **Swap:** `fstab.sc8830` sizes zram0 at 384 MB (`zramsize=`) and
+  `init.j13g.rc` runs `swapon_all`. Before this, nothing enabled swap.
+  swappiness 100, page-cluster 0 (no readahead from zram).
+* **Kernel** (`cyanogenmod_j13g_defconfig`): kswapd may swap again
+  (`KSWAPD_NOSWAP` off); Samsung's per-context-switch/timer debug logging
+  off; no `KALLSYMS_ALL`/`SLUB_DEBUG`.
+* **KSM:** `ro.config.ksm.support=true` (scx35-common scans 100 pages
+  every 500 ms).
+* **Writeback/I/O:** dirty_ratio 15 / background 5, CFQ without idling on
+  the eMMC, 128 KB readahead (512 KB on the SD card).
+* **Android Go:** `go_defaults_512.mk`, low-RAM recents, quicken dexopt,
+  `MALLOC_SVELTE`, single user.
+* **Smaller system image:** no debug ART runtime
+  (`PRODUCT_ART_TARGET_INCLUDE_DEBUG_BUILD := false`), stripped Java debug
+  info, half-resolution boot animation.
+* **Slim app set** (`slim/Android.mk`, on by default; `J13G_SLIM := false`
+  keeps Lineage's): TrebuchetGo instead of TrebuchetQuickStep; no AudioFX,
+  live wallpaper picker or LockClock.
+* Build **userdebug**, not eng. eng builds are debuggable and log more, and
+  are noticeably slower on this phone.
+
 ## Building
 
 ```bash
@@ -110,7 +133,7 @@ cd device/samsung/j13g
 cd -
 
 source build/envsetup.sh            # applies patches/ via apply-patches.sh
-lunch lineage_j13g-userdebug
+lunch lineage_j13g-userdebug       # not -eng
 mka bacon
 ```
 

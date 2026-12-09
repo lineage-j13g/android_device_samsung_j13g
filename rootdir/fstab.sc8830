@@ -26,5 +26,6 @@
 /devices/sprd-sdhci.0/mmc_host/mmc1*              auto         auto defaults                                                                voldmanaged=sdcard1:auto,encryptable=userdata
 /devices/f5116000.usb/usb*                        auto         auto defaults                                                                voldmanaged=usb:auto
 
-# zram swap (size and LZ4 are set before swapon_all: swap.rc, init.j13g.rc)
-/dev/block/zram0                                  none         swap defaults                                                                notrim
+# zram swap: 384 MB (75% of RAM), LZO (the only compressor of the 3.10 zram).
+# fs_mgr sets the size; init.j13g.rc runs swapon_all.
+/dev/block/zram0                                  none         swap defaults                                                                zramsize=402653184

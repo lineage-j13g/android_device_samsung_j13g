@@ -39,10 +39,9 @@ ro.sf.lcd_width=56
 ro.sf.lcd_height=94
 ro.product.hardware=PIKEAYOUNG2DTV_V1.0.0
 
-# Memory: 512 MB RAM -> 384 MB LZ4 zram (algorithm set in init.j13g.rc,
-# size applied by scx35-common swap.rc), swap eagerly
-ro.config.swappiness=100
-ro.config.zram.disksize=384M
+# Memory: 512 MB RAM.  zram swap is set up by fstab.sc8830 + init.j13g.rc.
+# KSM merges identical pages (scx35-common init.sc8830.rc: 100 pages/500 ms).
+ro.config.ksm.support=true
 
 # Single user on a 512 MB phone
 fw.max_users=1

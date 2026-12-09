@@ -36,6 +36,22 @@ PRODUCT_PROPERTY_OVERRIDES += \
 	ro.config.low_ram=true \
 	ro.lmk.use_psi=false
 
+# Smaller system image / less RAM:
+# - no debug ART runtime (libartd & co.) even on eng/userdebug builds,
+# - Java debug info stripped from framework and apps.
+PRODUCT_ART_TARGET_INCLUDE_DEBUG_BUILD := false
+PRODUCT_MINIMIZE_JAVA_DEBUG_INFO := true
+
+# Slim app set (slim/Android.mk): TrebuchetGo (Launcher3 Go flavour, no
+# QuickStep) instead of TrebuchetQuickStep; no AudioFX DSP, live wallpaper
+# picker or LockClock widget.  Set J13G_SLIM := false to keep Lineage's set.
+J13G_SLIM ?= true
+ifeq ($(J13G_SLIM),true)
+PRODUCT_PACKAGES += \
+	J13GRemovePackages \
+	TrebuchetGo
+endif
+
 # AAPT: WVGA 240 dpi
 PRODUCT_AAPT_CONFIG := normal
 PRODUCT_AAPT_PREF_CONFIG := hdpi
@@ -85,6 +101,8 @@ PRODUCT_COPY_FILES += \
 # Boot animation
 TARGET_SCREEN_HEIGHT := 800
 TARGET_SCREEN_WIDTH := 480
+# Boot animation frames at 240x400 (upscaled): far less RAM during boot.
+TARGET_BOOTANIMATION_HALF_RES := true
 
 # Keylayouts and input device configuration.  Input names on the 3.10
 # kernel: sci-keypad (Volume, Home, Power), sec_touchscreen (Zinitix BT432
