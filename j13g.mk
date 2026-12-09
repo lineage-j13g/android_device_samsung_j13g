@@ -45,7 +45,7 @@ PRODUCT_MINIMIZE_JAVA_DEBUG_INFO := true
 # Slim app set (slim/Android.mk): TrebuchetGo (Launcher3 Go flavour, no
 # QuickStep) instead of TrebuchetQuickStep; no AudioFX DSP, live wallpaper
 # picker or LockClock widget.  Set J13G_SLIM := false to keep Lineage's set.
-J13G_SLIM ?= true
+J13G_SLIM ?= false
 ifeq ($(J13G_SLIM),true)
 PRODUCT_PACKAGES += \
 	J13GRemovePackages \
