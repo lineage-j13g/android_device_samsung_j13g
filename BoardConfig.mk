@@ -74,13 +74,15 @@ WIFI_DRIVER_NVRAM_PATH_PARAM := "/sys/module/dhd/parameters/nvram_path"
 WIFI_DRIVER_NVRAM_PATH := "/vendor/etc/wifi/nvram_net.txt"
 TARGET_NEEDS_NETD_DIRECT_CONNECT_RULE := true
 
-# Kernel: Linux 3.18.140 (android-3.18 + j13g board support)
+# Kernel: Samsung J100H Linux 3.10.17 + Android 9 backports
+# (lineage-j13g/android_kernel_samsung_j13g, branch lineage-16.0).
 TARGET_KERNEL_SOURCE := kernel/samsung/j13g
-TARGET_KERNEL_CONFIG := j13g_defconfig
-# The 3.18 port is built and tested with GCC 4.9 (scx35-common defaults to
-# arm-eabi-4.8 for the 3.10 kernels).
-TARGET_KERNEL_CROSS_COMPILE_PREFIX := arm-linux-androideabi-
-KERNEL_TOOLCHAIN := $(shell pwd)/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9/bin
+TARGET_KERNEL_CONFIG := cyanogenmod_j13g_defconfig
+# This kernel must be built with GCC 4.7: with 4.8/4.9 it dies at the first
+# printk (recursive data abort in vprintk_emit).  Needs
+# prebuilts/gcc/linux-x86/arm/arm-eabi-4.7 in the manifest (see README).
+TARGET_KERNEL_CROSS_COMPILE_PREFIX := arm-eabi-
+KERNEL_TOOLCHAIN := $(shell pwd)/prebuilts/gcc/linux-x86/arm/arm-eabi-4.7/bin
 # Boot image layout of the j13g (matches its working recovery image):
 # kernel @ +0x8000, ramdisk @ +0x01000000, tags @ +0x100, 2K pages, and a
 # Spreadtrum dt.img (scx35-common dtbToolCM; DTBs carry sprd,sc-id 8830/0..3)

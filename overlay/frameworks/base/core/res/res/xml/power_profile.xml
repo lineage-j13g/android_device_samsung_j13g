@@ -41,7 +41,7 @@
         <value>2.4</value>
     </array>
     <array name="cpu.speeds">
-        <!-- SC7727S (scx30g) cpufreq table of the j13g 3.18 kernel -->
+        <!-- SC7727S (scx30g) cpufreq table of the j13g kernel (768/1000/1200 MHz) -->
         <value>768000</value>
         <value>1000000</value>
         <value>1200000</value>

@@ -16,9 +16,11 @@ Front camera | 2 MP
 SIM     | single or dual (J100H/DS); `/proc/simslot_count` decides at boot
 
 The tree was reworked from the gtel3g (SM-T561) lineage-16.0 tree, following the
-source-porting blueprint. It is paired with the **3.18.140** j13g kernel
-(ACK android-3.18 port, branch `lineage-16.0-3.18`). It has not been compiled
-as a ROM yet; this is the source-ready stage.
+source-porting blueprint. It is paired with the **3.10.17** j13g kernel
+(Samsung J100H source + Android 9 backports from gtel3g, branch
+`lineage-16.0` of `lineage-j13g/android_kernel_samsung_j13g`), which boots
+the ROM on the phone. The earlier 3.18.140 ACK port (branch
+`lineage-16.0-3.18`) is no longer used.
 
 ## What changed from gtel3g
 
@@ -29,13 +31,14 @@ as a ROM yet; this is the source-ready stage.
 * **Board:**
   * `TARGET_BOOTLOADER_BOARD_NAME := SC7727S`;
   * J1 partition sizes;
-  * kernel `kernel/samsung/j13g` with `j13g_defconfig` (3.18) and
-    `console=ttyS1,115200n8`;
+  * kernel `kernel/samsung/j13g` with `cyanogenmod_j13g_defconfig`, built
+    with **GCC 4.7** (`arm-eabi-4.7`; 4.8/4.9 builds die at the first
+    printk);
   * tags offset 0x100;
-  * recovery pixel format `BGRA_8888`.
+  * recovery pixel format `RGBX_8888` (sprdfb scans R,G,B,A byte order).
 * **Android Go:**
   * `go_defaults_512.mk`, `ro.config.low_ram=true`, `MALLOC_SVELTE`;
-  * 384 MB lz4 zram (`init.j13g.rc`);
+  * 384 MB zram (the 3.10 zram has no selectable compressor);
   * low-RAM recents;
   * single user.
   * scx35-common opt-outs: `SCX35_LOW_RAM` drops the tablet dalvik heap and
@@ -46,7 +49,7 @@ as a ROM yet; this is the source-ready stage.
     animation;
   * sw600dp Snap overlay removed; tablet-only audio volume alias patch
     removed.
-* **Input:** 3.18 device names.
+* **Input:** device names of the j13g kernel (checked on 3.10).
   * `sec_touchscreen` (touchkeys: RECENT 254, BACK 158) with an IDC;
   * `sci-keypad` (volume, HOME, POWER);
   * `headset-keyboard`.
@@ -64,7 +67,8 @@ as a ROM yet; this is the source-ready stage.
   * scx35-common's SM-T561 `mmcblk0pN` labels are disabled with
     `TARGET_SCX35_DEVICE_BLOCK_LABELS := true` (they now live in
     `scx35-common/sepolicy/block-t561`).
-  * The `dynamic_pclk` label is added for the 3.18 framebuffer path.
+  * The `dynamic_pclk` label is added for the DT framebuffer path
+    (`f5122000.fb`).
 * **HALs:** `configs/manifest.xml` also declares sensors 1.0 (hwbinder) and
   lights 2.0 (passthrough). scx35-common builds both, but declares neither.
 * **Overlays:**
@@ -84,7 +88,20 @@ as a ROM yet; this is the source-ready stage.
 ```bash
 repo init -u https://github.com/LineageOS/android.git -b lineage-16.0
 mkdir -p .repo/local_manifests
-cp j13g.xml .repo/local_manifests/   # see the delivery bundle
+cat > .repo/local_manifests/j13g.xml <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <remote name="j13g" fetch="https://github.com/lineage-j13g" />
+  <remote name="omni" fetch="https://github.com/omnirom" />
+  <project name="android_device_samsung_j13g" path="device/samsung/j13g" remote="j13g" revision="lineage-16.0" />
+  <project name="android_device_samsung_scx35-common" path="device/samsung/scx35-common" remote="j13g" revision="lineage-16.0" />
+  <project name="android_vendor_samsung_j13g" path="vendor/samsung/j13g" remote="j13g" revision="lineage-16.0" />
+  <project name="android_kernel_samsung_j13g" path="kernel/samsung/j13g" remote="j13g" revision="lineage-16.0" />
+  <project name="android_hardware_sprd" path="hardware/sprd" remote="j13g" revision="lineage-16.0" />
+  <!-- GCC 4.7 for the 3.10 kernel (TARGET_KERNEL_CROSS_COMPILE_PREFIX := arm-eabi-) -->
+  <project name="android_prebuilts_gcc_linux-x86_arm_arm-eabi-4.7" path="prebuilts/gcc/linux-x86/arm/arm-eabi-4.7" remote="omni" revision="android-5.1" clone-depth="1" />
+</manifest>
+EOF
 repo sync -c -j8
 
 # vendor/samsung/j13g is included pre-extracted; to regenerate it:

@@ -12,7 +12,7 @@
 /dev/block/platform/sprd-sdhci\.3/by-name/(MODEM|WDSP)                  u:object_r:radio_block_device:s0
 /dev/block/platform/sprd-sdhci\.3/by-name/w(fix|runtime)nv[12]          u:object_r:radio_block_device:s0
 
-# rild retunes the LCD pixel clock against RF interference; on the j13g 3.18
+# rild retunes the LCD pixel clock against RF interference; on the j13g
 # kernel the framebuffer is the DT device f5122000.fb (scx35-common labels
-# the 3.10 path /sys/devices/platform/sprd_fb.0/...)
+# the gtel3g path /sys/devices/platform/sprd_fb.0/...)
 /sys/devices/f5122000\.fb/graphics/fb0/dynamic_pclk                     u:object_r:sysfs_dynamic_pclk:s0

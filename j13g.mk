@@ -86,7 +86,7 @@ PRODUCT_COPY_FILES += \
 TARGET_SCREEN_HEIGHT := 800
 TARGET_SCREEN_WIDTH := 480
 
-# Keylayouts and input device configuration.  Input names on the 3.18
+# Keylayouts and input device configuration.  Input names on the 3.10
 # kernel: sci-keypad (Volume, Home, Power), sec_touchscreen (Zinitix BT432
 # panel + capacitive Recents/Back keys), headset-keyboard.
 PRODUCT_COPY_FILES += \
