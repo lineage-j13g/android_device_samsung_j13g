@@ -26,6 +26,10 @@ SCX35_LOW_RAM := true
 # codec_pga.xml, tiny_hw.xml from proprietary-files-j13g.txt): its routes use
 # the j13g codec's controls.  Read by scx35-common/common.mk, so set first.
 SCX35_DEVICE_AUDIO_CONFIGS := true
+# ...except audio_hw.xml (modem pipes / I2S switches, same values as the J1's
+# stock file, but in the schema the HAL expects - see proprietary-files-j13g.txt).
+PRODUCT_PACKAGES += \
+	audio_hw.xml
 $(call inherit-product, $(SRC_TARGET_DIR)/product/go_defaults_512.mk)
 
 PRODUCT_PROPERTY_OVERRIDES += \

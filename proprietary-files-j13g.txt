@@ -30,7 +30,9 @@ vendor/firmware/BCM43430A1_001.002.009.0015.0000_01_Samsung_GrandNeo_VE_2-STOPBI
 # Audio calibration for the J1 speaker/earpiece/mics; its tiny_hw.xml
 # routes use the j13g codec controls (e.g. "Linein Speaker Mute Switch").
 # scx35-common's copies are disabled by SCX35_DEVICE_AUDIO_CONFIGS.
-etc/audio_hw.xml
+# audio_hw.xml is NOT taken from stock: the KitKat file lacks the cp
+# cpu_index / btcal_I2S schema the Pie sc8830 HAL parses (strcmp on a NULL
+# attribute in adev_modem_start_tag); j13g.mk installs scx35-common's.
 etc/audio_para
 etc/codec_pga.xml
 etc/tiny_hw.xml
