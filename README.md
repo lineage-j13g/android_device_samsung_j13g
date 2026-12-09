@@ -119,7 +119,7 @@ cat > .repo/local_manifests/j13g.xml <<'EOF'
   <project name="android_device_samsung_j13g" path="device/samsung/j13g" remote="j13g" revision="lineage-16.0" />
   <project name="android_device_samsung_scx35-common" path="device/samsung/scx35-common" remote="j13g" revision="lineage-16.0" />
   <project name="android_vendor_samsung_j13g" path="vendor/samsung/j13g" remote="j13g" revision="lineage-16.0" />
-  <project name="android_kernel_samsung_j13g" path="kernel/samsung/j13g" remote="j13g" revision="lineage-16.0" />
+  <project name="android_kernel_samsung_j13g" path="kernel/samsung/j13g" remote="j13g" revision="lineage-16.0-3.10.108" />
   <project name="android_hardware_sprd" path="hardware/sprd" remote="j13g" revision="lineage-16.0" />
   <!-- GCC 4.7 for the 3.10 kernel (TARGET_KERNEL_CROSS_COMPILE_PREFIX := arm-eabi-) -->
   <project name="android_prebuilts_gcc_linux-x86_arm_arm-eabi-4.7" path="prebuilts/gcc/linux-x86/arm/arm-eabi-4.7" remote="omni" revision="android-5.1" clone-depth="1" />
