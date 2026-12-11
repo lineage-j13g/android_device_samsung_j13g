@@ -153,6 +153,10 @@ PRODUCT_COPY_FILES += device/samsung/j13g/configs/permissions/j13g_excluded_hard
 PRODUCT_PACKAGES += \
     fstab.sc8830
 
+# The rear camera has a separate SM5701 torch.
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.camera.flash-autofocus.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.flash-autofocus.xml
+
 # SPRD offline charger
 PRODUCT_PACKAGES += \
     sprd_charger

@@ -1,0 +1,3 @@
+genfscon sysfs /devices/virtual/camera/rear/rear_flash u:object_r:sysfs_j13g_torch:s0
+genfscon sysfs /devices/virtual/gpio/gpio168/value u:object_r:sysfs_j13g_gps_power:s0
+genfscon sysfs /class/power_supply u:object_r:sysfs_batteryinfo:s0

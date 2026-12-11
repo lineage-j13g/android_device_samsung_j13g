@@ -55,6 +55,7 @@ TARGET_HAS_LEGACY_CAMERA_HAL1 := true
 
 # Legacy SPRD camera HAL compatibility
 TARGET_USES_SPRD_LEGACY_CAMERA_WRAPPER := true
+TARGET_SPRD_CAMERA_TORCH_PATH := /sys/class/camera/rear/rear_flash
 
 # Legacy SPRD gralloc camera buffer usage
 TARGET_ADDITIONAL_GRALLOC_10_USAGE_BITS := 0x04000000
@@ -119,6 +120,9 @@ MALLOC_SVELTE := true
 
 # SELinux (j13g block devices and sysfs nodes)
 BOARD_SEPOLICY_DIRS += device/samsung/j13g/sepolicy
+
+# The J1 framebuffer has no FBIOBLANK support. Use KTD2801's backlight power.
+TARGET_SPRD_CHARGER_BACKLIGHT_POWER := /sys/class/backlight/panel/bl_power
 
 # Recovery
 TARGET_RECOVERY_FSTAB := device/samsung/j13g/rootdir/fstab.sc8830

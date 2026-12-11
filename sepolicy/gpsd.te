@@ -1,0 +1,1 @@
+allow gpsd sysfs_j13g_gps_power:file rw_file_perms;

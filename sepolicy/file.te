@@ -1,0 +1,3 @@
+type sysfs_j13g_torch, fs_type, sysfs_type;
+type sysfs_j13g_gps_power, fs_type, sysfs_type;
+type sysfs_j13g_charger_backlight, fs_type, sysfs_type;

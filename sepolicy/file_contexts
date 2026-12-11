@@ -16,3 +16,7 @@
 # kernel the framebuffer is the DT device f5122000.fb (scx35-common labels
 # the gtel3g path /sys/devices/platform/sprd_fb.0/...)
 /sys/devices/f5122000\.fb/graphics/fb0/dynamic_pclk                     u:object_r:sysfs_dynamic_pclk:s0
+
+# OF appends a boot-dependent number to platform devices without a reg property.
+/sys/devices/ktd2801-bl\.[0-9]+/backlight/panel/bl_power     u:object_r:sysfs_j13g_charger_backlight:s0
+/sys/devices/sec-battery\.[0-9]+/power_supply(/.*)?         u:object_r:sysfs_batteryinfo:s0

@@ -1,0 +1,1 @@
+allow healthd sysfs_j13g_charger_backlight:file { getattr open write };

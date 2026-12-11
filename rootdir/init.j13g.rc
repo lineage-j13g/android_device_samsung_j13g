@@ -8,6 +8,11 @@ on late-fs
     # zram swap (size from fstab.sc8830).  Nothing else enables swap.
     swapon_all /fstab.sc8830
 
+on post-fs-data
+    # SM5701 flash LED (rear camera flash / torch)
+    chown cameraserver system /sys/class/camera/rear/rear_flash
+    chmod 0660 /sys/class/camera/rear/rear_flash
+
 on boot
     # Swap to zram eagerly and one page at a time: zram has no seek cost, and
     # readahead of swapped pages only wastes RAM.
@@ -44,12 +49,6 @@ on boot
     chown system radio /sys/class/sec/switch/usb_state
     chown system radio /sys/class/sec/switch/attached_dev
     chown system radio /sys/class/sec/switch/adc
-
-    # SM5701 flash LED (rear camera flash / torch)
-    chown cameraserver system /sys/class/camera/rear/rear_flash
-    chmod 0660 /sys/class/camera/rear/rear_flash
-    chown system system /sys/class/leds/flash/brightness
-    chmod 0660 /sys/class/leds/flash/brightness
 
     # Key state reporting for factory/engineering apps
     chown system radio /sys/class/sec/sec_key/sec_key_pressed
