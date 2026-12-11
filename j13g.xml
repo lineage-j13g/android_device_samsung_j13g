@@ -3,7 +3,7 @@
   <remote name="j13g" fetch="https://github.com/lineage-j13g" />
   <remote name="omnirom" fetch="https://github.com/omnirom" />
   <project clone-depth="1" name="android_device_samsung_j13g" path="device/samsung/j13g" remote="j13g" upstream="refs/heads/lineage-17.1" revision="refs/heads/lineage-17.1" />
-  <project clone-depth="1" name="android_device_samsung_scx35-common" path="device/samsung/scx35-common" remote="j13g" upstream="refs/heads/lineage-17.1" revision="9622f391bd9d2fd6eaadc59655e5569bdd8dfe35" />
+  <project clone-depth="1" name="android_device_samsung_scx35-common" path="device/samsung/scx35-common" remote="j13g" upstream="refs/heads/lineage-17.1" revision="95308953e3a26d275279dd523d8e756e8db1e656" />
   <project clone-depth="1" name="android_hardware_sprd" path="hardware/sprd" remote="j13g" upstream="refs/heads/lineage-17.1" revision="d7ea8479c2513e974baad003db41ce8de3ff3e65" />
   <project clone-depth="1" name="android_kernel_samsung_j13g" path="kernel/samsung/j13g" remote="j13g" upstream="refs/heads/lineage-17.1" revision="08887f892909b03f7049773a266d604722875b79" />
   <project clone-depth="1" name="android_vendor_samsung_j13g" path="vendor/samsung/j13g" remote="j13g" upstream="refs/heads/lineage-17.1" revision="88ca5690e6c8dbf8092d105f07936f6a26aa44ad" />
