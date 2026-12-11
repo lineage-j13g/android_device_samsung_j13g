@@ -1,0 +1,30 @@
+From 1f4b5f82eccab215937af971973d63f4190d4ea8 Mon Sep 17 00:00:00 2001
+From: pedro <pedro@gtel3g.local>
+Date: Wed, 21 Oct 2026 15:33:22 +0000
+Subject: [PATCH] wifi_hal: make vendor multicast group non-fatal on kernel
+ 3.10 and guard null pointers (LineageOS 17.1)
+
+Change-Id: I0e70833374bfe963c7da0a70e11f55470f024460
+---
+ bcmdhd/wifi_hal/wifi_hal.cpp | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/bcmdhd/wifi_hal/wifi_hal.cpp b/bcmdhd/wifi_hal/wifi_hal.cpp
+index 508268e..f97ea7f 100644
+--- a/bcmdhd/wifi_hal/wifi_hal.cpp
++++ b/bcmdhd/wifi_hal/wifi_hal.cpp
+@@ -299,10 +299,12 @@ wifi_error wifi_initialize(wifi_handle *handle)
+         return WIFI_ERROR_NOT_AVAILABLE;
+     }
+ 
++    if (wifi_add_membership(*handle, "vendor") < 0) {
++        ALOGI("Vendor multicast group not supported by kernel, continuing");
++    }
+     if ((wifi_add_membership(*handle, "scan") < 0) ||
+         (wifi_add_membership(*handle, "mlme")  < 0) ||
+-        (wifi_add_membership(*handle, "regulatory") < 0) ||
+-        (wifi_add_membership(*handle, "vendor") < 0)) {
++        (wifi_add_membership(*handle, "regulatory") < 0)) {
+         ALOGE("Add membership failed");
+         nl_socket_free(cmd_sock);
+         nl_socket_free(event_sock);
