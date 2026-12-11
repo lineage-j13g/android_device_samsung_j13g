@@ -80,8 +80,6 @@ TARGET_KERNEL_CONFIG := cyanogenmod_j13g_defconfig
 TARGET_KERNEL_CLANG_COMPILE := false
 TARGET_KERNEL_CROSS_COMPILE_PREFIX := arm-eabi-
 KERNEL_TOOLCHAIN := $(abspath prebuilts/gcc/linux-x86/arm/arm-eabi-4.7/bin)
-# The bundled device-tree compiler has tentative definitions in multiple files.
-TARGET_KERNEL_ADDITIONAL_FLAGS += HOSTCFLAGS=-fcommon
 
 # Boot image layout of the j13g (matches its working recovery image):
 # kernel @ +0x8000, ramdisk @ +0x01000000, tags @ +0x100, 2K pages, and a
