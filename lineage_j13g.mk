@@ -1,11 +1,23 @@
-## Specify phone tech before including full_phone	
+# Include Lineage telephony packages and APN configuration.
 $(call inherit-product, vendor/lineage/config/telephony.mk)
 
 # Release name
 PRODUCT_RELEASE_NAME := j13g
 
-# Inherit some common Lineage stuff.
-$(call inherit-product, vendor/lineage/config/common_full_phone.mk)
+# The J1 has a 1 GiB system partition and 512 MiB of RAM.
+$(call inherit-product, vendor/lineage/config/common.mk)
+
+PRODUCT_PACKAGES += \
+    ExactCalculator \
+    Jelly \
+    LatinIME \
+    TrebuchetGo
+
+PRODUCT_PACKAGE_OVERLAYS += vendor/lineage/overlay/dictionaries
+PRODUCT_PRODUCT_PROPERTIES += \
+    ro.config.notification_sound=Argon.ogg \
+    ro.config.alarm_alert=Hassium.ogg
+PRODUCT_SHIPPING_API_LEVEL := 19
 
 # Inherit device configuration
 $(call inherit-product, device/samsung/j13g/j13g.mk)

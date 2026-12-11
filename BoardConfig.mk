@@ -12,8 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# 512 MB RAM: keep Android Go compiler filters (set before the include)
-TARGET_SCX35_LOW_RAM := true
 # J1 partition table differs from the SM-T561's: label by name (sepolicy/)
 TARGET_SCX35_DEVICE_BLOCK_LABELS := true
 
@@ -50,6 +48,8 @@ BOARD_CACHEIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_FLASH_BLOCK_SIZE := 131072
 TARGET_USERIMAGES_USE_EXT4 := true
 
+BOARD_ROOT_EXTRA_FOLDERS := efs productinfo
+
 # Camera HAL1 hack
 TARGET_HAS_LEGACY_CAMERA_HAL1 := true
 
@@ -57,7 +57,7 @@ TARGET_HAS_LEGACY_CAMERA_HAL1 := true
 TARGET_USES_SPRD_LEGACY_CAMERA_WRAPPER := true
 
 # Legacy SPRD gralloc camera buffer usage
-TARGET_ADDITIONAL_GRALLOC_10_USAGE_BITS := 0x04000000
+TARGET_ADDITIONAL_GRALLOC_10_USAGE_BITS := 0x04002400
 
 # WiFi
 BOARD_WLAN_DEVICE := bcmdhd
@@ -74,20 +74,20 @@ WIFI_DRIVER_NVRAM_PATH_PARAM := "/sys/module/dhd/parameters/nvram_path"
 WIFI_DRIVER_NVRAM_PATH := "/vendor/etc/wifi/nvram_net.txt"
 TARGET_NEEDS_NETD_DIRECT_CONNECT_RULE := true
 
-# Kernel: Samsung J100H Linux 3.10.17 + Android 9 backports
-# (lineage-j13g/android_kernel_samsung_j13g, branch lineage-16.0).
+# Samsung J100H Linux 3.10.108 and the GCC 4.7 toolchain used by the J1 tree.
 TARGET_KERNEL_SOURCE := kernel/samsung/j13g
 TARGET_KERNEL_CONFIG := cyanogenmod_j13g_defconfig
-# This kernel must be built with GCC 4.7: with 4.8/4.9 it dies at the first
-# printk (recursive data abort in vprintk_emit).  Needs
-# prebuilts/gcc/linux-x86/arm/arm-eabi-4.7 in the manifest (see README).
+TARGET_KERNEL_CLANG_COMPILE := false
 TARGET_KERNEL_CROSS_COMPILE_PREFIX := arm-eabi-
-KERNEL_TOOLCHAIN := $(shell pwd)/prebuilts/gcc/linux-x86/arm/arm-eabi-4.7/bin
+KERNEL_TOOLCHAIN := $(abspath prebuilts/gcc/linux-x86/arm/arm-eabi-4.7/bin)
+# The bundled device-tree compiler has tentative definitions in multiple files.
+TARGET_KERNEL_ADDITIONAL_FLAGS += HOSTCFLAGS=-fcommon
+
 # Boot image layout of the j13g (matches its working recovery image):
 # kernel @ +0x8000, ramdisk @ +0x01000000, tags @ +0x100, 2K pages, and a
 # Spreadtrum dt.img (scx35-common dtbToolCM; DTBs carry sprd,sc-id 8830/0..3)
 # appended with --dt.  S-Boot passes the hardware command line itself.
-BOARD_KERNEL_CMDLINE := console=ttyS1,115200n8
+BOARD_KERNEL_CMDLINE := console=ttyS1,115200n8 androidboot.hardware=sc8830
 BOARD_KERNEL_TAGS_OFFSET := 0x00000100
 
 # Resolution (4.3" WVGA)

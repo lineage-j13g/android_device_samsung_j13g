@@ -18,22 +18,16 @@ LOCAL_PATH := device/samsung/j13g
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 
 # Android Go: 512 MB of RAM.  go_defaults_512 sets ro.config.low_ram=true,
-# the 512 MB dalvik heap and lmkd tuning.  SCX35_LOW_RAM makes
-# scx35-common skip its tablet heap, low_ram=false and "speed" dexopt
-# defaults; it must be set before scx35-common/common.mk is inherited.
+# the 512 MB Dalvik heap. Tell the common tree to keep the Go heap and
+# compiler defaults.
 SCX35_LOW_RAM := true
 # The J1 ships its own audio calibration (audio_hw.xml, audio_para,
 # codec_pga.xml, tiny_hw.xml from proprietary-files-j13g.txt): its routes use
 # the j13g codec's controls.  Read by scx35-common/common.mk, so set first.
 SCX35_DEVICE_AUDIO_CONFIGS := true
-# ...except audio_hw.xml (modem pipes / I2S switches, same values as the J1's
-# stock file, but in the schema the HAL expects - see proprietary-files-j13g.txt).
-PRODUCT_PACKAGES += \
-	audio_hw.xml
 $(call inherit-product, $(SRC_TARGET_DIR)/product/go_defaults_512.mk)
 
 PRODUCT_PROPERTY_OVERRIDES += \
-	ro.config.low_ram=true \
 	ro.lmk.use_psi=false
 
 # Smaller system image / less RAM:
@@ -41,16 +35,6 @@ PRODUCT_PROPERTY_OVERRIDES += \
 # - Java debug info stripped from framework and apps.
 PRODUCT_ART_TARGET_INCLUDE_DEBUG_BUILD := false
 PRODUCT_MINIMIZE_JAVA_DEBUG_INFO := true
-
-# Slim app set (slim/Android.mk): TrebuchetGo (Launcher3 Go flavour, no
-# QuickStep) instead of TrebuchetQuickStep; no AudioFX DSP, live wallpaper
-# picker or LockClock widget.  Set J13G_SLIM := false to keep Lineage's set.
-J13G_SLIM ?= false
-ifeq ($(J13G_SLIM),true)
-PRODUCT_PACKAGES += \
-	J13GRemovePackages \
-	TrebuchetGo
-endif
 
 # AAPT: WVGA 240 dpi
 PRODUCT_AAPT_CONFIG := normal
@@ -67,7 +51,6 @@ $(call inherit-product, device/samsung/scx35-common/common.mk)
 
 # Telephony / RIL
 PRODUCT_PACKAGES += \
-	SamsungServiceMode \
 	librilutils \
 	libril_shim \
 	libphoneserver_shim \
@@ -113,7 +96,7 @@ PRODUCT_COPY_FILES += \
 	$(LOCAL_PATH)/keylayout/headset-keyboard.kl:$(TARGET_COPY_OUT_VENDOR)/usr/keylayout/headset-keyboard.kl \
 	$(LOCAL_PATH)/idc/sec_touchscreen.idc:$(TARGET_COPY_OUT_VENDOR)/usr/idc/sec_touchscreen.idc
 
-# j13g hardware: sysfs permissions, zram LZ4
+# j13g hardware: sysfs permissions and zram swap
 PRODUCT_COPY_FILES += \
 	$(LOCAL_PATH)/rootdir/init.j13g.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.j13g.rc
 
@@ -136,9 +119,6 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
 	sensors.sc8830
 
-# WiFi
-$(call inherit-product, hardware/broadcom/wlan/bcmdhd/config/config-bcm.mk)
-
 # Set those variables here to overwrite the inherited values.
 PRODUCT_NAME := full_j13g
 PRODUCT_DEVICE := j13g
@@ -152,6 +132,12 @@ PRODUCT_COPY_FILES += device/samsung/j13g/configs/permissions/j13g_excluded_hard
 # Root filesystem
 PRODUCT_PACKAGES += \
     fstab.sc8830
+
+# Android 10 first-stage init needs the hardware fstab in its ramdisk.
+PRODUCT_COPY_FILES += \
+    device/samsung/j13g/rootdir/fstab.sc8830:$(TARGET_COPY_OUT_RAMDISK)/fstab.sc8830
+
+PRODUCT_PACKAGES += vendor.lineage.touch@1.0-service.scx35
 
 # SPRD offline charger
 PRODUCT_PACKAGES += \

@@ -5,15 +5,13 @@
 # Partition names are the j13g's (sprd-sdhci.3 = eMMC): system, userdata,
 # CSC (cache), efs, KERNEL, RECOVERY - as in the j13g TWRP fstab.  prodnv
 # and HIDDEN are not listed there, so they are nofail.  Device paths for vold
-# are those of the 3.18 kernel: sprd-sdhci.0 = microSD (mmc1),
+# are those of the 3.10 kernel: sprd-sdhci.0 = microSD (mmc1),
 # f5116000.usb = DWC OTG.
 # <src>                                         <mnt_point>  <type>  <mnt_flags and options>             <fs_mgr_flags>
 
-/dev/block/platform/sprd-sdhci.3/by-name/system   /system      ext4 ro,errors=panic                                                             wait
+/dev/block/platform/sprd-sdhci.3/by-name/system   /system      ext4 ro,errors=panic                                                             wait,first_stage_mount
 /dev/block/platform/sprd-sdhci.3/by-name/userdata /data        ext4 nosuid,nodev,noatime,noauto_da_alloc,journal_async_commit,errors=panic wait,check,formattable,encryptable=footer
-/dev/block/platform/sprd-sdhci.3/by-name/userdata /data        f2fs nosuid,nodev,noatime,discard,inline_xattr,inline_data                  wait,check,formattable,encryptable=footer
 /dev/block/platform/sprd-sdhci.3/by-name/CSC      /cache       ext4 nosuid,nodev,noatime,noauto_da_alloc,journal_async_commit,errors=panic wait,check,formattable
-/dev/block/platform/sprd-sdhci.3/by-name/CSC      /cache       f2fs nosuid,nodev,noatime,discard,inline_xattr,inline_data                  wait,check,formattable
 /dev/block/platform/sprd-sdhci.3/by-name/efs      /efs         ext4 nosuid,nodev,noatime,noauto_da_alloc,journal_async_commit,errors=panic wait,check
 /dev/block/platform/sprd-sdhci.3/by-name/prodnv   /productinfo ext4 nosuid,nodev,noatime,noauto_da_alloc,journal_async_commit,errors=panic wait,check,nofail
 

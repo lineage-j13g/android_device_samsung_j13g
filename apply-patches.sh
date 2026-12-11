@@ -34,6 +34,7 @@ apply_series() {
 }
 
 apply_series frameworks/base frameworks_base
-apply_series packages/providers/MediaProvider packages_providers_MediaProvider
+apply_series vendor/lineage vendor_lineage
+apply_series system/core system_core
 
 echo "All j13g source patches applied."

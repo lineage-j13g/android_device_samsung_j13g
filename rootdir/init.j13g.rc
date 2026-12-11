@@ -1,7 +1,5 @@
 # Samsung Galaxy J1 3G (SM-J100H, j13g) hardware setup.
-# Paths are those of the j13g Linux 3.10.17 kernel.  The K2HH accelerometer
-# and CM36672P proximity sensor are set up by scx35-common's init.sc8830.rc
-# (/sys/class/sensors/{accelerometer,proximity}_sensor).
+# Paths are those of the j13g Linux 3.10.108 kernel.
 
 # ---- Memory: 512 MB RAM ------------------------------------------------
 on late-fs
@@ -27,6 +25,16 @@ on boot
     write /sys/block/mmcblk0/queue/read_ahead_kb 128
     write /sys/block/mmcblk0/queue/add_random 0
     write /sys/block/mmcblk1/queue/read_ahead_kb 512
+
+    chown system system /sys/class/input/nav_keys_disabled
+    chmod 0660 /sys/class/input/nav_keys_disabled
+
+    chown system system /sys/class/sensor_event/symlink/accelerometer_sensor/enable
+    chmod 0664 /sys/class/sensor_event/symlink/accelerometer_sensor/enable
+    chown system system /sys/class/sensor_event/symlink/accelerometer_sensor/poll_delay
+    chmod 0664 /sys/class/sensor_event/symlink/accelerometer_sensor/poll_delay
+    chown system system /sys/class/sensor_event/symlink/proximity_sensor/enable
+    chmod 0664 /sys/class/sensor_event/symlink/proximity_sensor/enable
 
     # Zinitix BT432 touch panel: factory command interface
     chown system system /sys/class/sec/tsp/cmd
