@@ -2,7 +2,7 @@
 
 This device tree targets j13g and j13gxx, including the dual-SIM SM-J100H/DS. It uses the J1 Linux 3.10.108 kernel and GCC 4.7 with Android 10 platform support from the Galaxy Tab E 3G port.
 
-The product uses Android Go settings for 512 MiB of RAM, TrebuchetGo, and a 1,090,519,040-byte system image limit. The bundled defconfig supports ext4 on data and cache. The system partition mounts during Android 10 first-stage init before it switches root. The bootloader expects a 2 KiB page size, a 0x100 tags offset, and a separate Spreadtrum DT image.
+The product uses Android Go settings for 512 MiB of RAM, regular Trebuchet, and a 1,090,519,040-byte system image limit. AudioFX and LockClock are omitted. The bundled defconfig supports ext4 on data and cache. The system partition mounts during Android 10 first-stage init before it switches root. The bootloader expects a 2 KiB page size, a 0x100 tags offset, and a separate Spreadtrum DT image.
 
 ## Build
 

@@ -4,14 +4,14 @@ $(call inherit-product, vendor/lineage/config/telephony.mk)
 # Release name
 PRODUCT_RELEASE_NAME := j13g
 
-# The J1 has a 1 GiB system partition and 512 MiB of RAM.
+# Keep the base Lineage configuration to omit AudioFX and LockClock from common_mobile.mk.
 $(call inherit-product, vendor/lineage/config/common.mk)
 
 PRODUCT_PACKAGES += \
     ExactCalculator \
     Jelly \
     LatinIME \
-    TrebuchetGo
+    Trebuchet
 
 PRODUCT_PACKAGE_OVERLAYS += vendor/lineage/overlay/dictionaries
 PRODUCT_PRODUCT_PROPERTIES += \
