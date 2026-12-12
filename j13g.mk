@@ -139,6 +139,10 @@ PRODUCT_COPY_FILES += \
 
 PRODUCT_PACKAGES += vendor.lineage.touch@1.0-service.scx35
 
+# Advertise the rear camera flash used by the HAL1 torch wrapper.
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.camera.flash-autofocus.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.flash-autofocus.xml
+
 # SPRD offline charger
 PRODUCT_PACKAGES += \
     sprd_charger

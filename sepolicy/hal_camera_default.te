@@ -1,0 +1,1 @@
+allow hal_camera_default sysfs_j13g_torch:file { getattr open write };

@@ -56,6 +56,7 @@ TARGET_HAS_LEGACY_CAMERA_HAL1 := true
 
 # Legacy SPRD camera HAL compatibility
 TARGET_USES_SPRD_LEGACY_CAMERA_WRAPPER := true
+TARGET_SPRD_CAMERA_TORCH_PATH := /sys/class/camera/rear/rear_flash
 
 # Legacy SPRD gralloc camera buffer usage
 TARGET_ADDITIONAL_GRALLOC_10_USAGE_BITS := 0x04002400
@@ -103,6 +104,7 @@ USE_SPRD_DITHER := false
 
 # SPRD graphics compatibility
 TARGET_USES_SPRD_HIDL_FB_ZERO_COPY := true
+TARGET_SPRD_FORCE_CLIENT_COMPOSITION := true
 DEVICE_PRIMARYPLANE_USE_RGB565 := false
 USE_OVERLAY_COMPOSER_GPU := true
 
@@ -120,6 +122,7 @@ MALLOC_SVELTE := true
 BOARD_SEPOLICY_DIRS += device/samsung/j13g/sepolicy
 
 # Recovery
+TARGET_SPRD_CHARGER_BACKLIGHT_POWER := /sys/class/backlight/panel/bl_power
 TARGET_RECOVERY_FSTAB := device/samsung/j13g/rootdir/fstab.sc8830
 # sprdfb scans 32bpp as ABGR + R/B switch = memory bytes R,G,B,A (verified
 # on a J100H: BGRA_8888 turned the recovery accent olive).  Also used by the
