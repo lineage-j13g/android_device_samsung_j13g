@@ -11,7 +11,7 @@ PRODUCT_PACKAGES += \
     ExactCalculator \
     Jelly \
     LatinIME \
-    Trebuchet
+    TrebuchetQuickStep
 
 PRODUCT_PACKAGE_OVERLAYS += vendor/lineage/overlay/dictionaries
 PRODUCT_PRODUCT_PROPERTIES += \
