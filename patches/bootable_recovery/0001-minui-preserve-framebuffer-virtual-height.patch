@@ -1,0 +1,26 @@
+From 80c1d01faf97a381f6e9fcec251cfd40a198e055 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Sat, 12 Dec 2026 10:39:24 +0100
+Subject: [PATCH] minui: preserve the reported framebuffer virtual height
+
+---
+ minui/graphics_fbdev.cpp | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/minui/graphics_fbdev.cpp b/minui/graphics_fbdev.cpp
+index b705db8..f6df8bf 100644
+--- a/minui/graphics_fbdev.cpp
++++ b/minui/graphics_fbdev.cpp
+@@ -38,7 +38,11 @@ void MinuiBackendFbdev::Blank(bool blank) {
+ void MinuiBackendFbdev::SetDisplayedFramebuffer(unsigned n) {
+   if (n > 1 || !double_buffered) return;
+
+-  vi.yres_virtual = gr_framebuffer[0].height * 2;
++  // Keep the advertised mode when it already has room for both buffers.
++  // SPRD charger mode exposes three pages and rejects virtual height changes.
++  if (vi.yres_virtual < vi.yres * 2) {
++    vi.yres_virtual = vi.yres * 2;
++  }
+   vi.yoffset = n * gr_framebuffer[0].height;
+   vi.bits_per_pixel = gr_framebuffer[0].pixel_bytes * 8;
+   if (ioctl(fb_fd, FBIOPUT_VSCREENINFO, &vi) < 0) {
