@@ -1,0 +1,20 @@
+diff --git a/services/core/java/com/android/server/Watchdog.java b/services/core/java/com/android/server/Watchdog.java
+index d10ab8e..a4f6210 100644
+--- a/services/core/java/com/android/server/Watchdog.java
++++ b/services/core/java/com/android/server/Watchdog.java
+@@ -125,8 +125,13 @@ public class Watchdog {
+             "android.hardware.bluetooth@1.0::IBluetoothHci",
+             "android.hardware.camera.provider@2.4::ICameraProvider",
+             "android.hardware.gnss@1.0::IGnss",
+-            "android.hardware.graphics.allocator@2.0::IAllocator",
+-            "android.hardware.graphics.composer@2.1::IComposer",
++            // SCX35: the legacy graphics HALs are not dumped. crash_dump32
++            // regularly fails to finish on these devices and leaves the
++            // traced process in group-stop. A frozen composer blocks
++            // SurfaceFlinger and then system_server, which trips this
++            // Watchdog again: a black screen and a restart loop.
++            // "android.hardware.graphics.allocator@2.0::IAllocator",
++            // "android.hardware.graphics.composer@2.1::IComposer",
+             "android.hardware.health@2.0::IHealth",
+             "android.hardware.light@2.0::ILight",
+             "android.hardware.media.c2@1.0::IComponentStore",

@@ -1,0 +1,27 @@
+diff --git a/init/reboot.cpp b/init/reboot.cpp
+index 8185ef8..f2cf161 100644
+--- a/init/reboot.cpp
++++ b/init/reboot.cpp
+@@ -1027,14 +1027,19 @@ void HandlePowerctlMessage(const std::string& command) {
+                 if (!CommandIsPresent(&boot)) {
+                     strlcpy(boot.command, "boot-recovery", sizeof(boot.command));
+                     if (std::string err; !write_bootloader_message(boot, &err)) {
+-                        // Samsung's SM-T560 selects recovery through the reboot notifier.
++                        // Samsung's SM-T560 and SM-J100H have no /misc partition and
++                        // select recovery through the kernel reboot notifier.
+                         const auto bootloader = android::base::GetProperty("ro.bootloader", "");
+-                        if (bootloader != "T560XXU0APL1" ||
++                        const bool kernel_recovery =
++                                bootloader == "T560XXU0APL1" ||
++                                android::base::GetBoolProperty(
++                                        "ro.vendor.recovery_reboot_via_kernel", false);
++                        if (!kernel_recovery ||
+                             err != "failed to find /misc partition") {
+                             LOG(ERROR) << "Failed to set bootloader message: " << err;
+                             return;
+                         }
+-                        LOG(INFO) << "Using SM-T560 kernel recovery reboot target";
++                        LOG(INFO) << "Using the kernel recovery reboot target";
+                     }
+                 }
+             } else if (reboot_target == "sideload" || reboot_target == "sideload-auto-reboot" ||

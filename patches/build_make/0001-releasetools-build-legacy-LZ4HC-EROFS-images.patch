@@ -1,0 +1,135 @@
+diff --git a/core/Makefile b/core/Makefile
+index fc4cbd3..6c58276 100644
+--- a/core/Makefile
++++ b/core/Makefile
+@@ -1571,6 +1571,10 @@ ifneq ($(filter \
+   ,erofs),)
+ INTERNAL_USERIMAGES_DEPS += $(MKEROFSUSERIMG)
+ endif
++ifeq ($(BOARD_EROFS_LEGACY_LZ4HC),true)
++INTERNAL_USERIMAGES_DEPS += $(HOST_OUT_EXECUTABLES)/mkfs.erofs$(HOST_EXECUTABLE_SUFFIX) \
++  $(HOST_OUT_EXECUTABLES)/img2simg$(HOST_EXECUTABLE_SUFFIX)
++endif
+ 
+ ifneq ($(filter \
+     $(BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE) \
+@@ -1763,6 +1767,7 @@ $(hide) echo "ext_mkuserimg=$(notdir $(MKEXTUSERIMG))" >> $(1)
+ $(if $(INTERNAL_USERIMAGES_EXT_VARIANT),$(hide) echo "fs_type=$(INTERNAL_USERIMAGES_EXT_VARIANT)" >> $(1))
+ $(if $(INTERNAL_USERIMAGES_SPARSE_EXT_FLAG),$(hide) echo "extfs_sparse_flag=$(INTERNAL_USERIMAGES_SPARSE_EXT_FLAG)" >> $(1))
+ $(if $(INTERNAL_USERIMAGES_SPARSE_EROFS_FLAG),$(hide) echo "erofs_sparse_flag=$(INTERNAL_USERIMAGES_SPARSE_EROFS_FLAG)" >> $(1))
++$(if $(filter true,$(BOARD_EROFS_LEGACY_LZ4HC)),$(hide) echo "erofs_legacy_lz4hc=true" >> $(1))
+ $(if $(INTERNAL_USERIMAGES_SPARSE_SQUASHFS_FLAG),$(hide) echo "squashfs_sparse_flag=$(INTERNAL_USERIMAGES_SPARSE_SQUASHFS_FLAG)" >> $(1))
+ $(if $(INTERNAL_USERIMAGES_SPARSE_F2FS_FLAG),$(hide) echo "f2fs_sparse_flag=$(INTERNAL_USERIMAGES_SPARSE_F2FS_FLAG)" >> $(1))
+ $(if $(BOARD_EXT4_SHARE_DUP_BLOCKS),$(hide) echo "ext4_share_dup_blocks=$(BOARD_EXT4_SHARE_DUP_BLOCKS)" >> $(1))
+diff --git a/tools/releasetools/build_image.py b/tools/releasetools/build_image.py
+index 5099ecc..22c0126 100644
+--- a/tools/releasetools/build_image.py
++++ b/tools/releasetools/build_image.py
+@@ -232,6 +232,57 @@ def CheckHeadroom(ext4fs_output, prop_dict):
+             adjusted_blocks))
+ 
+ 
++def BuildLegacyErofsImage(in_dir, prop_dict, out_file, target_out, fs_config):
++  """Builds an LZ4HC EROFS image readable by EROFS backports to old kernels.
++
++  BOARD_EROFS_LEGACY_LZ4HC := true selects this path. The image uses 4 KiB
++  clusters and the legacy compression layout ("-E legacy-compress"), which
++  the Linux 5.4 EROFS code backported to 3.10 kernels reads. Compressed files
++  share no exclusive blocks, so the block map is left empty and OTA packages
++  carry the image as generic block ranges (full OTAs only).
++  """
++  raw_image = common.MakeTempFile(prefix="erofs-", suffix=".img")
++  build_command = ["mkfs.erofs", "-z", "lz4hc", "-E", "legacy-compress",
++                   "--mount-point=" + prop_dict["mount_point"]]
++  if target_out:
++    build_command.append("--product-out=" + target_out)
++  if fs_config:
++    build_command.append("--fs-config-file=" + fs_config)
++  if "selinux_fc" in prop_dict:
++    build_command.append("--file-contexts=" + prop_dict["selinux_fc"])
++  if "timestamp" in prop_dict:
++    build_command.extend(["-T", str(prop_dict["timestamp"])])
++  if "uuid" in prop_dict:
++    build_command.extend(["-U", prop_dict["uuid"]])
++  build_command.extend([raw_image, in_dir])
++  try:
++    mkfs_output = common.RunAndCheckOutput(build_command)
++  except:
++    logger.exception("Failed to build %s from %s", out_file, in_dir)
++    raise
++
++  image_size = os.path.getsize(raw_image)
++  limit = int(prop_dict.get("image_size") or prop_dict.get("partition_size") or 0)
++  if limit and image_size > limit:
++    raise BuildImageError(
++        "EROFS image {} is {} bytes ({} MB), larger than the partition "
++        "({} bytes)".format(out_file, image_size, image_size // BYTES_IN_MB,
++                            limit))
++  logger.info("EROFS image %s: %d MB of %d MB", out_file,
++              image_size // BYTES_IN_MB, limit // BYTES_IN_MB)
++
++  # Releasetools decides between sparse and raw images from the ext4 flag.
++  if prop_dict.get("extfs_sparse_flag") or prop_dict.get("erofs_sparse_flag"):
++    common.RunAndCheckOutput(["img2simg", raw_image, out_file])
++  else:
++    shutil.copyfile(raw_image, out_file)
++
++  if "block_list" in prop_dict:
++    with open(prop_dict["block_list"], "w"):
++      pass
++  return mkfs_output
++
++
+ def BuildImageMkfs(in_dir, prop_dict, out_file, target_out, fs_config):
+   """Builds a pure image for the files under in_dir and writes it to out_file.
+ 
+@@ -300,6 +351,9 @@ def BuildImageMkfs(in_dir, prop_dict, out_file, target_out, fs_config):
+       build_command.extend(["--inode_size", "256"])
+     if "selinux_fc" in prop_dict:
+       build_command.append(prop_dict["selinux_fc"])
++  elif fs_type.startswith("erofs") and prop_dict.get("erofs_legacy_lz4hc") == "true":
++    return BuildLegacyErofsImage(in_dir, prop_dict, out_file, target_out,
++                                 fs_config)
+   elif fs_type.startswith("erofs"):
+     build_command = ["mkerofsimage.sh"]
+     build_command.extend([in_dir, out_file])
+@@ -589,6 +643,7 @@ def ImagePropFromGlobalDict(glob_dict, mount_point):
+   common_props = (
+       "extfs_sparse_flag",
+       "erofs_sparse_flag",
++      "erofs_legacy_lz4hc",
+       "squashfs_sparse_flag",
+       "system_f2fs_compress",
+       "system_f2fs_sldc_flags",
+diff --git a/tools/releasetools/common.py b/tools/releasetools/common.py
+index 89ad247..987fc85 100644
+--- a/tools/releasetools/common.py
++++ b/tools/releasetools/common.py
+@@ -3373,6 +3373,7 @@ EmptyImage = images.EmptyImage
+ PARTITION_TYPES = {
+     "ext4": "EMMC",
+     "emmc": "EMMC",
++    "erofs": "EMMC",
+     "f2fs": "EMMC",
+     "squashfs": "EMMC"
+ }
+diff --git a/tools/releasetools/ota_from_target_files.py b/tools/releasetools/ota_from_target_files.py
+index 56b784d..07f29ca 100644
+--- a/tools/releasetools/ota_from_target_files.py
++++ b/tools/releasetools/ota_from_target_files.py
+@@ -1386,6 +1386,15 @@ def main(argv):
+   common.DumpInfoDict(OPTIONS.info_dict)
+ 
+   # Load the source build dict if applicable.
++  # A compressed EROFS /system is read-only: addon.d cannot restore files
++  # into it, and its blocks are not tied to files, so only full OTAs work.
++  target_erofs = OPTIONS.info_dict.get("system_fs_type") == "erofs"
++  if target_erofs:
++    OPTIONS.backuptool = False
++    if OPTIONS.incremental_source is not None:
++      raise common.ExternalError(
++          "An EROFS /system can only be updated with a full OTA package")
++
+   if OPTIONS.incremental_source is not None:
+     OPTIONS.target_info_dict = OPTIONS.info_dict
+     OPTIONS.source_info_dict = ParseInfoDict(OPTIONS.incremental_source)

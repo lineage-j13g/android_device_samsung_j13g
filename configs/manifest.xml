@@ -24,51 +24,16 @@
             <instance>slot2</instance>
         </interface>
     </hal>
-    <!-- Built by scx35-common/hidl.mk but not declared there; the J1 relies
-         on both (K2HH accelerometer, CM36672P proximity, LCD backlight).
-         lights is -impl only (no service), hence passthrough. -->
+    <!-- Built by scx35-common/hidl.mk but not declared there (K2HH
+         accelerometer, CM36672P proximity). Lights, the key disabler and
+         the Wi-Fi HALs are declared by scx35-common or by the services'
+         own Android 12 VINTF fragments. -->
     <hal format="hidl">
         <name>android.hardware.sensors</name>
         <transport>hwbinder</transport>
         <version>1.0</version>
         <interface>
             <name>ISensors</name>
-            <instance>default</instance>
-        </interface>
-    </hal>
-    <hal format="hidl">
-        <name>android.hardware.light</name>
-        <transport arch="32">passthrough</transport>
-        <version>2.0</version>
-        <interface>
-            <name>ILight</name>
-            <instance>default</instance>
-        </interface>
-    </hal>
-    <hal format="hidl">
-        <name>android.hardware.wifi</name>
-        <transport>hwbinder</transport>
-        <version>1.3</version>
-        <interface>
-            <name>IWifi</name>
-            <instance>default</instance>
-        </interface>
-    </hal>
-    <hal format="hidl">
-        <name>android.hardware.wifi.hostapd</name>
-        <transport>hwbinder</transport>
-        <version>1.1</version>
-        <interface>
-            <name>IHostapd</name>
-            <instance>default</instance>
-        </interface>
-    </hal>
-    <hal format="hidl">
-        <name>vendor.lineage.touch</name>
-        <transport>hwbinder</transport>
-        <version>1.0</version>
-        <interface>
-            <name>IKeyDisabler</name>
             <instance>default</instance>
         </interface>
     </hal>

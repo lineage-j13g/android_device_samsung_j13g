@@ -4,19 +4,29 @@ $(call inherit-product, vendor/lineage/config/telephony.mk)
 # Release name
 PRODUCT_RELEASE_NAME := j13g
 
-# Keep the base Lineage configuration to omit AudioFX and LockClock from common_mobile.mk.
+# Base Lineage configuration only: common_mobile.mk would add AudioFX,
+# Eleven, Etar, Seedvault, the wallet and the full Trebuchet, which neither
+# the 1,040 MiB system partition nor 512 MB of RAM can afford.
 $(call inherit-product, vendor/lineage/config/common.mk)
+include vendor/lineage/config/aosp_audio.mk
 
 PRODUCT_PACKAGES += \
     ExactCalculator \
     Jelly \
     LatinIME \
-    TrebuchetQuickStep
+    TrebuchetQuickStepGo \
+    charger_res_images \
+    lineage_charger_animation
+
+PRODUCT_DEXPREOPT_SPEED_APPS += \
+    TrebuchetQuickStepGo
 
 PRODUCT_PACKAGE_OVERLAYS += vendor/lineage/overlay/dictionaries
 PRODUCT_PRODUCT_PROPERTIES += \
     ro.config.notification_sound=Argon.ogg \
     ro.config.alarm_alert=Hassium.ogg
+
+# The J100H shipped with Android 4.4.
 PRODUCT_SHIPPING_API_LEVEL := 19
 
 # Inherit device configuration

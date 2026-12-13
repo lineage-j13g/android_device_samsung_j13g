@@ -40,16 +40,32 @@ TARGET_BOOTLOADER_BOARD_NAME := SC7727S
 BOARD_BOOTIMAGE_PARTITION_SIZE := 16777216
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 16777216
 BOARD_SYSTEMIMAGE_PARTITION_SIZE := 1090519040
+
+# Android 12 does not fit the 1,040 MiB system partition as plain ext4 with
+# the full app set, so /system is a read-only LZ4HC-compressed EROFS image by
+# default (the J1 kernel carries the v5.4 EROFS backport). The fstab lists
+# ext4 as a fallback for the same partition. J13G_SYSTEM_EROFS := false
+# builds ext4 instead, with boot-image-only dexpreopt (below).
+J13G_SYSTEM_EROFS ?= true
+ifeq ($(J13G_SYSTEM_EROFS),true)
+BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := erofs
+# 4 KiB LZ4HC clusters in the legacy layout read by the 3.10 backport
+# (patches/build_make).
+BOARD_EROFS_LEGACY_LZ4HC := true
+else
+BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := ext4
+# Without compression only the boot image and system_server are preopted;
+# apps are compiled on the phone (first boot: verify, later: speed-profile).
+WITH_DEXPREOPT_BOOT_IMG_AND_SYSTEM_SERVER_ONLY := true
+endif
 BOARD_USERDATAIMAGE_PARTITION_SIZE := 2445279232
 BOARD_CACHEIMAGE_PARTITION_SIZE := 209715200
 BOARD_CACHEIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_FLASH_BLOCK_SIZE := 131072
 TARGET_USERIMAGES_USE_EXT4 := true
 
-BOARD_ROOT_EXTRA_FOLDERS := efs productinfo
-
-# Camera HAL1 hack
-TARGET_HAS_LEGACY_CAMERA_HAL1 := true
+# These mount points must exist on the read-only system root.
+BOARD_ROOT_EXTRA_FOLDERS := efs productinfo persdata
 
 # Legacy SPRD camera HAL compatibility
 TARGET_USES_SPRD_LEGACY_CAMERA_WRAPPER := true
@@ -74,11 +90,17 @@ WIFI_DRIVER_NVRAM_PATH := "/vendor/etc/wifi/nvram_net.txt"
 TARGET_NEEDS_NETD_DIRECT_CONNECT_RULE := true
 
 # Samsung J100H Linux 3.10.108 and the GCC 4.7 toolchain used by the J1 tree.
+# GCC 4.9 builds die in the first printk; 4.7 is the tested compiler.
 TARGET_KERNEL_SOURCE := kernel/samsung/j13g
 TARGET_KERNEL_CONFIG := cyanogenmod_j13g_defconfig
 TARGET_KERNEL_CLANG_COMPILE := false
 TARGET_KERNEL_CROSS_COMPILE_PREFIX := arm-eabi-
 KERNEL_TOOLCHAIN := $(abspath prebuilts/gcc/linux-x86/arm/arm-eabi-4.7/bin)
+
+# S-Boot on the J100H froze before the kernel console with the small ROM
+# ramdisk; the same ramdisk padded to the recovery ramdisk's size booted
+# (see the project notes). Pad the boot ramdisk to 6 MiB.
+BOARD_RAMDISK_MIN_SIZE := 6291456
 
 # Boot image layout of the j13g (matches its working recovery image):
 # kernel @ +0x8000, ramdisk @ +0x01000000, tags @ +0x100, 2K pages, and a
@@ -114,6 +136,16 @@ TARGET_LD_SHIM_LIBS += \
 
 # Low RAM (512 MB): Android Go build, small malloc footprint
 MALLOC_SVELTE := true
+
+# Init: model and SIM-count properties for the J100H and J100H/DS, plus a
+# fallback Bluetooth address.
+TARGET_INIT_VENDOR_LIB := //device/samsung/scx35-common:libinit_sec
+TARGET_RECOVERY_DEVICE_MODULES := libinit_sec
+
+# Android 12 build checks the legacy vendor tree still trips.
+BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
+BUILD_BROKEN_VINTF_PRODUCT_COPY_FILES := true
+BUILD_BROKEN_ENFORCE_SYSPROP_OWNER := true
 
 # SELinux (j13g block devices and sysfs nodes)
 BOARD_SEPOLICY_DIRS += device/samsung/j13g/sepolicy

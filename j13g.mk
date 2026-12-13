@@ -27,14 +27,8 @@ SCX35_LOW_RAM := true
 SCX35_DEVICE_AUDIO_CONFIGS := true
 $(call inherit-product, $(SRC_TARGET_DIR)/product/go_defaults_512.mk)
 
-PRODUCT_PROPERTY_OVERRIDES += \
-	ro.lmk.use_psi=false
-
-# Smaller system image / less RAM:
-# - no debug ART runtime (libartd & co.) even on eng/userdebug builds,
-# - Java debug info stripped from framework and apps.
-PRODUCT_ART_TARGET_INCLUDE_DEBUG_BUILD := false
-PRODUCT_MINIMIZE_JAVA_DEBUG_INFO := true
+# Size, RAM and smoothness tuning for 512 MB RAM and a 1,040 MiB /system.
+$(call inherit-product, $(LOCAL_PATH)/j13g-perf.mk)
 
 # AAPT: WVGA 240 dpi
 PRODUCT_AAPT_CONFIG := normal
@@ -45,6 +39,11 @@ DEVICE_PACKAGE_OVERLAYS += $(LOCAL_PATH)/overlay
 
 # Inherit from vendor tree
 $(call inherit-product-if-exists, vendor/samsung/j13g/j13g-vendor.mk)
+
+# The legacy graphics, VSP and camera nodes need their owners in the vendor
+# ueventd file as well (as on the SM-T560 Preview 2).
+PRODUCT_COPY_FILES += \
+	device/samsung/scx35-common/rootdir/ueventd.sc8830.rc:$(TARGET_COPY_OUT_VENDOR)/etc/ueventd.rc
 
 # Inherit from SC8830 platform configuration
 $(call inherit-product, device/samsung/scx35-common/common.mk)
@@ -109,9 +108,10 @@ PRODUCT_PROPERTY_OVERRIDES += \
 	media.stagefright.legacyencoder=true \
 	media.stagefright.less-secure=true
 
-# Camera
+# Camera: HAL1 through the camera2 legacy shim restored by the Preview 2
+# frameworks patches; the AOSP Camera2 app comes with the handheld product.
+# (Snap is no longer part of LineageOS 19.1.)
 PRODUCT_PACKAGES += \
-	Snap \
 	camera.sc8830 \
 	libmemoryheapion_sprd_legacy
 
@@ -133,16 +133,33 @@ PRODUCT_COPY_FILES += device/samsung/j13g/configs/permissions/j13g_excluded_hard
 PRODUCT_PACKAGES += \
     fstab.sc8830
 
-# Android 10 first-stage init needs the hardware fstab in its ramdisk.
+# First-stage init mounts /system from the hardware fstab in the ramdisk.
 PRODUCT_COPY_FILES += \
     device/samsung/j13g/rootdir/fstab.sc8830:$(TARGET_COPY_OUT_RAMDISK)/fstab.sc8830
 
-PRODUCT_PACKAGES += vendor.lineage.touch@1.0-service.scx35
+PRODUCT_PACKAGES += \
+	vendor.lineage.touch@1.0-service.scx35 \
+	android.hardware.light@2.0-service
 
 # Advertise the rear camera flash used by the HAL1 torch wrapper.
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.camera.flash-autofocus.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.flash-autofocus.xml
 
-# SPRD offline charger
+# Offline charging: the standalone sprd_charger is Android 9 only; Android 12
+# uses the health 2.1 HAL and the AOSP charger (as on the SM-T560).
 PRODUCT_PACKAGES += \
-    sprd_charger
+	android.hardware.health@2.1-impl \
+	android.hardware.health@2.1-service
+
+# Reboot to recovery: the J1 has no /misc partition, the kernel reboot
+# notifier selects recovery (patches/system_core).
+PRODUCT_VENDOR_PROPERTIES += \
+	ro.vendor.recovery_reboot_via_kernel=true
+
+# This kernel uses xt_qtaguid, not eBPF, for traffic accounting.
+PRODUCT_SYSTEM_PROPERTIES += \
+	ro.kernel.ebpf.supported=false
+
+# Skip the FP16 RenderEngine shader warm-up on the legacy Mali driver.
+PRODUCT_SYSTEM_PROPERTIES += \
+	service.sf.prime_shader_cache=0
