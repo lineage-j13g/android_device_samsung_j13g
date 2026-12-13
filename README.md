@@ -9,7 +9,7 @@ This device tree targets j13g and j13gxx, including the dual-SIM SM-J100H/DS, on
 | `device/samsung/j13g` | `lineage-19.1` | This tree |
 | `device/samsung/scx35-common` | `lineage-19.1` | J1 lineage-17.1 tree merged with the Preview 2 scx35-common changes |
 | `hardware/sprd` | `lineage-19.1` | J1 lineage-17.1 tree merged with the Preview 2 hardware/sprd changes |
-| `kernel/samsung/j13g` | `lineage-19.1` | J1 3.10.108 with the EROFS/LZ4 backport and the Preview 2 Android 12 interfaces (binder security contexts, getrandom, memfd_create, MFP) |
+| `kernel/samsung/j13g` | `lineage-19.1` | J1 3.10.108 with the EROFS/LZ4 backport, the Preview 2 Android 12 interfaces (binder security contexts, MFP) and the newer syscalls (seccomp with TSYNC, sched_setattr/getattr, getrandom, memfd_create, execveat, membarrier, mlock2, copy_file_range, preadv2/pwritev2, pkeys, statx, close_range, openat2, faccessat2) |
 | `vendor/samsung/j13g` | `lineage-17.1` | Unchanged |
 | Everything else | Preview 2 pins | LineageOS 19.1, AOSP 12.1.0_r22 and the Preview 2 forks (Settings, SetupWizard, vold, libhidl, bpf, lineage interfaces) |
 
@@ -25,14 +25,14 @@ Do not run the Preview 2 `apply-overlays.py`: it expects the gtel3g projects tha
 
 * `/system` is EROFS with LZ4HC compression by default (`J13G_SYSTEM_EROFS := true`). The fstab lists EROFS first and ext4 second for the same partition, so first-stage init mounts either kind of image.
 * `j13g_slim` (`slim/Android.mk`) keeps the command line extras of `vendor/lineage/config/common.mk` (vim, nano, htop, bash, curl, 7z, unrar, zip, ssh, rsync, ntfs-3g) and the second AOSP launcher out of the image. Set `J13G_SLIM := false` to keep them.
-* The product uses `common.mk` with a short app list instead of `common_mobile.mk`: no AudioFX, Eleven, Etar, Seedvault, wallet or full Trebuchet.
+* The product uses `common.mk` with a short app list instead of `common_mobile.mk`: no AudioFX, Eleven, Etar, Seedvault or wallet.
 * An ext4 build (`J13G_SYSTEM_EROFS=false`) preopts only the boot image and system_server.
 
 The image builder stops the build if the system image is larger than the partition, and it logs the EROFS size.
 
 ## Smoothness and memory
 
-* Android Go (`go_defaults_512.mk`): low-RAM mode, profile-based boot image, in-process network stack and tethering, and TrebuchetQuickStepGo.
+* Android Go (`go_defaults_512.mk`): low-RAM mode, profile-based boot image, in-process network stack and tethering. The launcher is the standard Trebuchet with Quickstep recents (the Go variant is disabled for now).
 * JIT is back on, with a 16 MiB code cache cap: the kernel now has `memfd_create()`. Apps are verified at first boot and compiled with speed-profile in the background.
 * dex2oat uses one core in the background and two for installs.
 * lmkd drives the in-kernel lowmemorykiller (no PSI on 3.10). zram (384 MiB), KSM and the VM and eMMC tuning from the lineage-17.1 tree are kept.
@@ -67,7 +67,7 @@ The ROM needs a TWRP that can write the system partition as a block device. Inst
 
 ## Status
 
-This is an untested port. The kernel compiles with GCC 4.7 (binder, getrandom, memfd_create and EROFS included). The Android 12 build, the EROFS mount on the phone and the image size have not been checked yet.
+This is an untested port. The kernel compiles with GCC 4.7, and its syscall table was checked in the built image. The Android 12 build, the EROFS mount on the phone and the image size have not been checked yet.
 
 Check first on the phone:
 

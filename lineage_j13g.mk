@@ -5,7 +5,7 @@ $(call inherit-product, vendor/lineage/config/telephony.mk)
 PRODUCT_RELEASE_NAME := j13g
 
 # Base Lineage configuration only: common_mobile.mk would add AudioFX,
-# Eleven, Etar, Seedvault, the wallet and the full Trebuchet, which neither
+# Eleven, Etar, Seedvault and the wallet, which neither
 # the 1,040 MiB system partition nor 512 MB of RAM can afford.
 $(call inherit-product, vendor/lineage/config/common.mk)
 include vendor/lineage/config/aosp_audio.mk
@@ -14,12 +14,12 @@ PRODUCT_PACKAGES += \
     ExactCalculator \
     Jelly \
     LatinIME \
-    TrebuchetQuickStepGo \
+    TrebuchetQuickStep \
     charger_res_images \
     lineage_charger_animation
 
 PRODUCT_DEXPREOPT_SPEED_APPS += \
-    TrebuchetQuickStepGo
+    TrebuchetQuickStep
 
 PRODUCT_PACKAGE_OVERLAYS += vendor/lineage/overlay/dictionaries
 PRODUCT_PRODUCT_PROPERTIES += \
