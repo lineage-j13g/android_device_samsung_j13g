@@ -1,94 +1,38 @@
 #!/usr/bin/env bash
 #
-# Apply the LineageOS 19.1 source changes the Galaxy J1 3G build needs:
+# Apply every LineageOS 19.1 source change the Galaxy J1 3G build needs.
 #
-#  1. The SM-T560 Preview 2 platform overlays (ART, build, frameworks,
-#     Broadcom Wi-Fi HAL, ADB, Bluetooth, init, netd), from the pinned
-#     manifest's overlays.json. The scx35-common, hardware/sprd and kernel
-#     overlays are skipped: the J1 branches already contain them.
-#  2. The J1 patches in patches/<project>/.
+# All patches live in this device tree (patches/<project>/), so a plain
+# LineageOS 19.1 checkout plus the J1 local manifest (j13g.xml) is enough:
 #
-# Run it once after `repo sync`, from anywhere. Patches that are already
-# applied are skipped, so running it again is harmless.
+#  * the SM-T560 Preview 2 platform patches (ART, build, frameworks/av,
+#    frameworks/base, frameworks/native, Broadcom Wi-Fi HAL, ADB, Bluetooth,
+#    system/core, netd),
+#  * the changes from the Preview 2 forks (LineageOS interfaces, Settings,
+#    SetupWizard, bpf, libhidl, vold),
+#  * the J1 patches, numbered after the Preview 2 ones.
+#
+# The patches were made against the LineageOS 19.1 branch heads and AOSP
+# android-12.1.0_r22, which is what `repo sync` of lineage-19.1 checks out.
+# Run this once after `repo sync`; patches that are already applied are
+# skipped, so running it again is harmless.
 #
 
 set -euo pipefail
 
 DEVICE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOP="$(cd "$DEVICE_DIR/../../.." && pwd)"
-OVERLAYS="$TOP/.repo/manifests/overlays.json"
-
-if [[ ! -f "$OVERLAYS" ]]; then
-    echo "ERROR: $OVERLAYS not found."
-    echo "Initialise the tree with the SM-T560 Preview 2 manifest (see README.md)."
-    exit 1
-fi
-
-echo "==> SM-T560 Preview 2 platform overlays"
-python3 - "$TOP" "$OVERLAYS" <<'EOF'
-import hashlib
-import json
-import subprocess
-import sys
-from pathlib import Path
-
-top = Path(sys.argv[1])
-entries = json.loads(Path(sys.argv[2]).read_text())
-
-# The J1 trees carry these changes already, merged with the J1 work.
-skip = {
-    "device/samsung/scx35-common",
-    "hardware/sprd",
-    "kernel/samsung/gtel3g",
-}
-
-
-def git(project, *args, check=True):
-    return subprocess.run(["git", "-C", str(project), *args],
-                          capture_output=True, text=True, check=check)
-
-
-failed = False
-for entry in entries:
-    path = entry["path"]
-    if path in skip:
-        print(f"    {path}: skipped (in the J1 branch)")
-        continue
-    project = top / path
-    patch = top / entry["patch"]
-    if not patch.is_file():
-        print(f"ERROR: missing {entry['patch']}")
-        failed = True
-        continue
-    if hashlib.sha256(patch.read_bytes()).hexdigest() != entry["sha256"]:
-        print(f"ERROR: unexpected digest for {entry['patch']}")
-        failed = True
-        continue
-    if git(project, "apply", "--reverse", "--check", str(patch),
-           check=False).returncode == 0:
-        print(f"    {path}: already applied")
-        continue
-    head = git(project, "rev-parse", "HEAD").stdout.strip()
-    if head != entry["base"]:
-        print(f"ERROR: {path} is at {head}, expected {entry['base']}")
-        failed = True
-        continue
-    result = git(project, "apply", "--index", "--whitespace=nowarn",
-                 str(patch), check=False)
-    if result.returncode != 0:
-        print(f"ERROR: {path}: the overlay does not apply\n{result.stderr}")
-        failed = True
-        continue
-    print(f"    {path}: applied")
-
-sys.exit(1 if failed else 0)
-EOF
 
 apply_series() {
     local project="$1"
     local directory="$2"
     local patch
     local patches=()
+
+    if [[ ! -d "$TOP/$project" ]]; then
+        echo "ERROR: $project is missing from the checkout"
+        exit 1
+    fi
 
     shopt -s nullglob
     patches=("$DEVICE_DIR/patches/$directory"/*.patch)
@@ -102,7 +46,7 @@ apply_series() {
             echo "    already applied"
         elif git -C "$TOP/$project" apply \
             --check "$patch" >/dev/null 2>&1; then
-            git -C "$TOP/$project" apply "$patch"
+            git -C "$TOP/$project" apply --whitespace=nowarn "$patch"
         else
             echo "ERROR: patch does not apply cleanly"
             echo "Project: $project"
@@ -112,9 +56,24 @@ apply_series() {
     done
 }
 
-# Order matters: these apply on top of the Preview 2 overlays.
+# Preview 2 platform patches (+ J1 patches on top where numbered 0002+).
+apply_series art art
 apply_series build/make build_make
-apply_series system/core system_core
+apply_series frameworks/av frameworks_av
 apply_series frameworks/base frameworks_base
+apply_series frameworks/native frameworks_native
+apply_series hardware/broadcom/wlan hardware_broadcom_wlan
+apply_series packages/modules/adb packages_modules_adb
+apply_series system/bt system_bt
+apply_series system/core system_core
+apply_series system/netd system_netd
+
+# Changes from the Preview 2 forks of these projects.
+apply_series hardware/lineage/interfaces hardware_lineage_interfaces
+apply_series packages/apps/Settings packages_apps_Settings
+apply_series packages/apps/SetupWizard packages_apps_SetupWizard
+apply_series system/bpf system_bpf
+apply_series system/libhidl system_libhidl
+apply_series system/vold system_vold
 
 echo "All j13g source patches applied."

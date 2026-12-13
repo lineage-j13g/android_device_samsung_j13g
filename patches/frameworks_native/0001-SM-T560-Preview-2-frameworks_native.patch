@@ -1,0 +1,104 @@
+SM-T560 LineageOS 19.1 Preview 2 changes for frameworks/native
+
+From https://github.com/Aleksa-1st/android_frameworks_native-preview2-patches
+(preview2.patch, sha256 62cc7b9be467e17d8bbbdffe577e3428dc9352870c68ba2c011514b82341e3fd), base 687c3f11b00a3c78d7a614c2283b1f995cdc5b8b.
+Credit: AOSP, LineageOS and the SM-T560 Preview 2 port contributors.
+---
+diff --git a/libs/binder/IPCThreadState.cpp b/libs/binder/IPCThreadState.cpp
+index 0d653caf5dfa5dc06c15ec421c0221f3210b192f..3d03bc811a493fe46be279f5b7b179288b8b5bf2 100644
+--- a/libs/binder/IPCThreadState.cpp
++++ b/libs/binder/IPCThreadState.cpp
+@@ -137,9 +137,9 @@ static const void* printBinderTransactionData(TextOutput& out, const void* data)
+     }
+     out << " (cookie " << btd->cookie << ")" << endl
+         << "code=" << TypeCode(btd->code) << ", flags=" << (void*)(uint64_t)btd->flags << endl
+-        << "data=" << btd->data.ptr.buffer << " (" << (void*)btd->data_size
++        << "data=" << btd->data.ptr.buffer << " (" << reinterpret_cast<void*>(static_cast<uintptr_t>(btd->data_size))
+         << " bytes)" << endl
+-        << "offsets=" << btd->data.ptr.offsets << " (" << (void*)btd->offsets_size
++        << "offsets=" << btd->data.ptr.offsets << " (" << reinterpret_cast<void*>(static_cast<uintptr_t>(btd->offsets_size))
+         << " bytes)";
+     return btd+1;
+ }
+@@ -1004,7 +1004,7 @@ status_t IPCThreadState::talkWithDriver(bool doReceive)
+         TextOutput::Bundle _b(alog);
+         if (outAvail != 0) {
+             alog << "Sending commands to driver: " << indent;
+-            const void* cmds = (const void*)bwr.write_buffer;
++            const void* cmds = reinterpret_cast<const void*>(static_cast<uintptr_t>(bwr.write_buffer));
+             const void* end = ((const uint8_t*)cmds)+bwr.write_size;
+             alog << HexDump(cmds, bwr.write_size) << endl;
+             while (cmds < end) cmds = printCommand(alog, cmds);
+diff --git a/libs/binder/Parcel.cpp b/libs/binder/Parcel.cpp
+index 4903b4c4b954cd420b6485eb436729daf19d0396..65850be041801b32da146d73c0d69465598679c0 100644
+--- a/libs/binder/Parcel.cpp
++++ b/libs/binder/Parcel.cpp
+@@ -2198,7 +2198,7 @@ void Parcel::print(TextOutput& to, uint32_t /*flags*/) const
+         for (size_t i=0; i<N; i++) {
+             const flat_binder_object* flat
+                 = reinterpret_cast<const flat_binder_object*>(DATA+OBJS[i]);
+-            to << endl << "Object #" << i << " @ " << (void*)OBJS[i] << ": "
++            to << endl << "Object #" << i << " @ " << reinterpret_cast<void*>(static_cast<uintptr_t>(OBJS[i])) << ": "
+                 << TypeCode(flat->hdr.type & 0x7f7f7f00)
+                 << " = " << flat->binder;
+         }
+diff --git a/libs/binder/libbinder.arm32.map b/libs/binder/libbinder.arm32.map
+index 9f10b677bdc06014be11a7b57f500264a6d0bf9d..929f9cb79d2528836c922abdeef6ddf0671b8ef8 100644
+--- a/libs/binder/libbinder.arm32.map
++++ b/libs/binder/libbinder.arm32.map
+@@ -125,7 +125,7 @@ LIBBINDER {
+     _ZN7android12ProcessStateD1Ev;
+     _ZN7android12ProcessStateD2Ev;
+     _ZN7android13printTypeCodeEjPFvPvPKcES0_;
+-    _ZN7android14IPCThreadState10freeBufferEPNS_6ParcelEPKhjPKyj;
++    _ZN7android14IPCThreadState10freeBufferEPNS_6ParcelEPKhjPKjj;
+     _ZN7android14IPCThreadState10selfOrNullEv;
+     _ZN7android14IPCThreadState11clearCallerEv;
+     _ZN7android14IPCThreadState11stopProcessEb;
+@@ -456,7 +456,7 @@ LIBBINDER {
+     _ZN7android6Parcel18getGlobalAllocSizeEv;
+     _ZN7android6Parcel19finishFlattenBinderERKNS_2spINS_7IBinderEEE;
+     _ZN7android6Parcel19getGlobalAllocCountEv;
+-    _ZN7android6Parcel19ipcSetDataReferenceEPKhjPKyjPFvPS0_S2_jS4_jE;
++    _ZN7android6Parcel19ipcSetDataReferenceEPKhjPKjjPFvPS0_S2_jS4_jE;
+     _ZN7android6Parcel19writeFileDescriptorEib;
+     _ZN7android6Parcel19writeInterfaceTokenEPKDsj;
+     _ZN7android6Parcel19writeInterfaceTokenERKNS_8String16E;
+@@ -755,7 +755,6 @@ LIBBINDER {
+     _ZN7androidlsINSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEEEERNS_10TextOutputES9_RKT_;
+     _ZN7androidlsIPcEERNS_10TextOutputES3_RKT_;
+     _ZN7androidlsIPvEERNS_10TextOutputES3_RKT_;
+-    _ZN7androidlsIyEERNS_10TextOutputES2_RKT_;
+     _ZNK7android10MemoryBase9getMemoryEPiPj;
+     _ZNK7android10RpcAddress13writeToParcelEPNS_6ParcelE;
+     _ZNK7android10RpcAddress15viewRawEmbeddedEv;
+diff --git a/libs/binder/libbinder.arm32.vendor.map b/libs/binder/libbinder.arm32.vendor.map
+index 5042414c28fef626e0be4e5567c2523802495b33..7db93820b92cd38cbea4bde07473ece8558d3500 100644
+--- a/libs/binder/libbinder.arm32.vendor.map
++++ b/libs/binder/libbinder.arm32.vendor.map
+@@ -125,7 +125,7 @@ LIBBINDER {
+     _ZN7android12ProcessStateD1Ev;
+     _ZN7android12ProcessStateD2Ev;
+     _ZN7android13printTypeCodeEjPFvPvPKcES0_;
+-    _ZN7android14IPCThreadState10freeBufferEPNS_6ParcelEPKhjPKyj;
++    _ZN7android14IPCThreadState10freeBufferEPNS_6ParcelEPKhjPKjj;
+     _ZN7android14IPCThreadState10selfOrNullEv;
+     _ZN7android14IPCThreadState11clearCallerEv;
+     _ZN7android14IPCThreadState11stopProcessEb;
+@@ -426,7 +426,7 @@ LIBBINDER {
+     _ZN7android6Parcel18getGlobalAllocSizeEv;
+     _ZN7android6Parcel19finishFlattenBinderERKNS_2spINS_7IBinderEEE;
+     _ZN7android6Parcel19getGlobalAllocCountEv;
+-    _ZN7android6Parcel19ipcSetDataReferenceEPKhjPKyjPFvPS0_S2_jS4_jE;
++    _ZN7android6Parcel19ipcSetDataReferenceEPKhjPKjjPFvPS0_S2_jS4_jE;
+     _ZN7android6Parcel19writeFileDescriptorEib;
+     _ZN7android6Parcel19writeInterfaceTokenEPKDsj;
+     _ZN7android6Parcel19writeInterfaceTokenERKNS_8String16E;
+@@ -717,7 +717,6 @@ LIBBINDER {
+     _ZN7androidlsINSt3__112basic_stringIcNS1_11char_traitsIcEENS1_9allocatorIcEEEEEERNS_10TextOutputES9_RKT_;
+     _ZN7androidlsIPcEERNS_10TextOutputES3_RKT_;
+     _ZN7androidlsIPvEERNS_10TextOutputES3_RKT_;
+-    _ZN7androidlsIyEERNS_10TextOutputES2_RKT_;
+     _ZNK7android10MemoryBase9getMemoryEPiPj;
+     _ZNK7android10RpcAddress13writeToParcelEPNS_6ParcelE;
+     _ZNK7android10RpcAddress15viewRawEmbeddedEv;

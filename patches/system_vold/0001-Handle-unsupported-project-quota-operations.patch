@@ -1,0 +1,68 @@
+From 7c46702467200ca7f38aa9533792895c45c7034a Mon Sep 17 00:00:00 2001
+From: "Codex (publication preparation)" <codex@users.noreply.github.com>
+Date: Sat, 12 Dec 2026 12:03:42 +0100
+Subject: [PATCH] Handle unsupported project-quota operations
+
+Source: published Preview 2 source bundle, patches/release/gtelwifi-vold-project-quota.patch.
+
+Port work from the SM-T560 Preview 2 project. This commit records the source export during publication preparation.
+---
+ Utils.cpp | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/Utils.cpp b/Utils.cpp
+index 65e7887..d10b76a 100644
+--- a/Utils.cpp
++++ b/Utils.cpp
+@@ -198,6 +198,8 @@ status_t SetDefaultAcl(const std::string& path, mode_t mode, uid_t uid, gid_t gi
+     return ret;
+ }
+ 
++// Legacy filesystems can lack project quotas. Continue so app directory ACLs
++// and subdirectories are still prepared, while propagating other errors.
+ int SetQuotaInherit(const std::string& path) {
+     unsigned int flags;
+ 
+@@ -209,6 +211,9 @@ int SetQuotaInherit(const std::string& path) {
+ 
+     int ret = ioctl(fd, FS_IOC_GETFLAGS, &flags);
+     if (ret == -1) {
++        if (errno == EOPNOTSUPP || errno == ENOTTY) {
++            return 0;
++        }
+         PLOG(ERROR) << "Failed to get flags for " << path << " to set project id inheritance.";
+         return ret;
+     }
+@@ -217,6 +222,9 @@ int SetQuotaInherit(const std::string& path) {
+ 
+     ret = ioctl(fd, FS_IOC_SETFLAGS, &flags);
+     if (ret == -1) {
++        if (errno == EOPNOTSUPP || errno == ENOTTY) {
++            return 0;
++        }
+         PLOG(ERROR) << "Failed to set flags for " << path << " to set project id inheritance.";
+         return ret;
+     }
+@@ -235,6 +243,9 @@ int SetQuotaProjectId(const std::string& path, long projectId) {
+ 
+     int ret = ioctl(fd, FS_IOC_FSGETXATTR, &fsx);
+     if (ret == -1) {
++        if (errno == EOPNOTSUPP || errno == ENOTTY) {
++            return 0;
++        }
+         PLOG(ERROR) << "Failed to get extended attributes for " << path << " to get project id.";
+         return ret;
+     }
+@@ -242,6 +253,9 @@ int SetQuotaProjectId(const std::string& path, long projectId) {
+     fsx.fsx_projid = projectId;
+     ret = ioctl(fd, FS_IOC_FSSETXATTR, &fsx);
+     if (ret == -1) {
++        if (errno == EOPNOTSUPP || errno == ENOTTY) {
++            return 0;
++        }
+         PLOG(ERROR) << "Failed to set project id on " << path;
+         return ret;
+     }
+-- 
+2.43.0
+

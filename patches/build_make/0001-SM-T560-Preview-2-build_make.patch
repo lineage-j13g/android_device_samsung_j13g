@@ -1,0 +1,34 @@
+SM-T560 LineageOS 19.1 Preview 2 changes for build/make
+
+From https://github.com/Aleksa-1st/android_build-preview2-patches
+(preview2.patch, sha256 8c58af14c09af3edfcfcbbd8a0ce0fdb7dc11df072db64cf4ae48d1f34001424), base ec4184bcd771e59d3d108115507587444697be38.
+Credit: AOSP, LineageOS and the SM-T560 Preview 2 port contributors.
+---
+diff --git a/tools/releasetools/edify_generator.py b/tools/releasetools/edify_generator.py
+index 40f85ea721cdd11939815442da26ae9baf041652..82d28adfabc924782624172332e1de3b3b5e8540 100644
+--- a/tools/releasetools/edify_generator.py
++++ b/tools/releasetools/edify_generator.py
+@@ -137,9 +137,21 @@ class EdifyGenerator(object):
+ 
+   def AssertDevice(self, device):
+     """Assert that the device identifier is the given string."""
++    devices = device.split(",")
++    checks = [
++        'getprop("ro.product.device") == "%s" || getprop("ro.build.product") == "%s"'
++        % (name, name) for name in devices
++    ]
++    if set(devices) == {"SM-T560", "gtelwifi", "gtelwifixx"}:
++      # Some shared TWRP builds identify the Wi-Fi T560 as gtel3g.
++      # Require the observed T560 bootloader for this recovery alias.
++      checks.append(
++          '((getprop("ro.product.device") == "gtel3g" || '
++          'getprop("ro.build.product") == "gtel3g") && '
++          '(getprop("ro.bootloader") == "T560XXU0APL1" || '
++          'getprop("ro.boot.bootloader") == "T560XXU0APL1"))')
+     cmd = ('assert(' +
+-           ' || \0'.join(['getprop("ro.product.device") == "%s" || getprop("ro.build.product") == "%s"'
+-                         % (i, i) for i in device.split(",")]) +
++           ' || \0'.join(checks) +
+            ' || abort("E%d: This package is for device: %s; ' +
+            'this device is " + getprop("ro.product.device") + ".");' +
+            ');') % (common.ErrorCode.DEVICE_MISMATCH, device)

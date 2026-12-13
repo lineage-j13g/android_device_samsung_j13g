@@ -1,0 +1,27 @@
+SM-T560 LineageOS 19.1 Preview 2 changes for system/core
+
+From https://github.com/Aleksa-1st/android_system_core-preview2-patches
+(preview2.patch, sha256 c1337ad18c875204b682bba8d1b110473023a9fe70d1af5eb74d6b2c8dee6abb), base 1dd6bab94356caa929a505fe5059954536b21a0a.
+Credit: AOSP, LineageOS and the SM-T560 Preview 2 port contributors.
+---
+diff --git a/init/reboot.cpp b/init/reboot.cpp
+index 0e59ae036200ef333b9e24fabb98baf72ad4086d..8185ef8a0dc3188d0f542b883d7b07c64347bbcc 100644
+--- a/init/reboot.cpp
++++ b/init/reboot.cpp
+@@ -1027,8 +1027,14 @@ void HandlePowerctlMessage(const std::string& command) {
+                 if (!CommandIsPresent(&boot)) {
+                     strlcpy(boot.command, "boot-recovery", sizeof(boot.command));
+                     if (std::string err; !write_bootloader_message(boot, &err)) {
+-                        LOG(ERROR) << "Failed to set bootloader message: " << err;
+-                        return;
++                        // Samsung's SM-T560 selects recovery through the reboot notifier.
++                        const auto bootloader = android::base::GetProperty("ro.bootloader", "");
++                        if (bootloader != "T560XXU0APL1" ||
++                            err != "failed to find /misc partition") {
++                            LOG(ERROR) << "Failed to set bootloader message: " << err;
++                            return;
++                        }
++                        LOG(INFO) << "Using SM-T560 kernel recovery reboot target";
+                     }
+                 }
+             } else if (reboot_target == "sideload" || reboot_target == "sideload-auto-reboot" ||

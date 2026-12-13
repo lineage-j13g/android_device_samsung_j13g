@@ -1,0 +1,32 @@
+SM-T560 LineageOS 19.1 Preview 2 changes for system/bt
+
+From https://github.com/Aleksa-1st/android_system_bt-preview2-patches
+(preview2.patch, sha256 da9b5029ffda09c21586906c5009d91bbbaac761b15bead82b55e304fc79d88b), base 277c3969af59573933adb15d68182cdcc89bbcda.
+Credit: AOSP, LineageOS and the SM-T560 Preview 2 port contributors.
+---
+diff --git a/btif/src/btif_a2dp_source.cc b/btif/src/btif_a2dp_source.cc
+index 19bf998ab266d2e5db8b50f0b7d9e1d05bdc7dee..4d6deb99479d1569aa399349c6f5995a74feebec 100644
+--- a/btif/src/btif_a2dp_source.cc
++++ b/btif/src/btif_a2dp_source.cc
+@@ -358,7 +358,7 @@ bool btif_a2dp_source_startup(void) {
+ static void btif_a2dp_source_startup_delayed() {
+   LOG_INFO("%s: state=%s", __func__, btif_a2dp_source_cb.StateStr().c_str());
+   if (!btif_a2dp_source_thread.EnableRealTimeScheduling()) {
+-    LOG(FATAL) << __func__ << ": unable to enable real time scheduling";
++    LOG(WARNING) << __func__ << ": real-time scheduling unavailable, using normal priority";
+   }
+   if (!bluetooth::audio::a2dp::init(&btif_a2dp_source_thread)) {
+     if (btif_av_is_a2dp_offload_enabled()) {
+diff --git a/stack/btu/btu_task.cc b/stack/btu/btu_task.cc
+index 5e83e4d07e9b4fb5973bb7f17fa04286c4b9c765..b95f00ac96e5e81ea94cc25e96718e25207a1c46 100644
+--- a/stack/btu/btu_task.cc
++++ b/stack/btu/btu_task.cc
+@@ -121,7 +121,7 @@ void main_thread_start_up() {
+     LOG(FATAL) << __func__ << ": unable to start btu message loop thread.";
+   }
+   if (!main_thread.EnableRealTimeScheduling()) {
+-    LOG(FATAL) << __func__ << ": unable to enable real time scheduling";
++    LOG(WARNING) << __func__ << ": real-time scheduling unavailable, using normal priority";
+   }
+ }
+ 

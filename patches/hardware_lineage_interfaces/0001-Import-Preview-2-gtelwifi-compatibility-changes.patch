@@ -1,0 +1,27 @@
+From 0c7db3240aa1c19f6c207db9aa3a15e3eb8bb1de Mon Sep 17 00:00:00 2001
+From: "Codex (publication preparation)" <codex@users.noreply.github.com>
+Date: Sat, 12 Dec 2026 12:03:34 +0100
+Subject: [PATCH] Import Preview 2 gtelwifi compatibility changes
+
+Source: published Preview 2 source bundle, patches/checkout/hardware__lineage__interfaces.patch.
+
+Port work from the SM-T560 Preview 2 project. This commit records the source export during publication preparation.
+---
+ camera/device/1.0-legacy/CameraDevice.cpp | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/camera/device/1.0-legacy/CameraDevice.cpp b/camera/device/1.0-legacy/CameraDevice.cpp
+index f324e45..69ba2fa 100644
+--- a/camera/device/1.0-legacy/CameraDevice.cpp
++++ b/camera/device/1.0-legacy/CameraDevice.cpp
+@@ -15,6 +15,7 @@
+  */
+ 
+ #define LOG_TAG "CamDev@1.0-impl.legacy"
++#include <fcntl.h>
+ #include <hardware/camera.h>
+ #include <hardware/gralloc1.h>
+ #include <hidlmemory/mapping.h>
+-- 
+2.43.0
+

@@ -1,0 +1,36 @@
+From 2eee4d176dcd5e4b76f98d8ef5c6f099145ef442 Mon Sep 17 00:00:00 2001
+From: "Codex (publication preparation)" <codex@users.noreply.github.com>
+Date: Sat, 12 Dec 2026 12:03:42 +0100
+Subject: [PATCH] Fit Setup Wizard controls on the Welcome screen
+
+Source: published Preview 2 source bundle, patches/release/gtelwifi-setup-welcome-layout.patch.
+
+Port work from the SM-T560 Preview 2 project. This commit records the source export during publication preparation.
+---
+ res/layout/welcome_activity.xml | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/res/layout/welcome_activity.xml b/res/layout/welcome_activity.xml
+index 6493dc2..620d9a7 100644
+--- a/res/layout/welcome_activity.xml
++++ b/res/layout/welcome_activity.xml
+@@ -19,6 +19,7 @@
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     xmlns:app="http://schemas.android.com/apk/res-auto"
+     android:id="@+id/setup_wizard_layout"
++    android:layout="@layout/sud_glif_blank_template_compact"
+     android:layout_width="match_parent"
+     android:layout_height="match_parent">
+ 
+@@ -89,7 +90,7 @@
+                         android:id="@+id/launch_accessibility"
+                         style="@style/SudGlifButton.Secondary"
+                         android:layout_width="fill_parent"
+-                        android:layout_height="fill_parent"
++                        android:layout_height="wrap_content"
+                         android:layout_gravity="center_vertical"
+                         android:drawableStart="@drawable/ic_eye"
+                         android:gravity="start|center"
+-- 
+2.43.0
+

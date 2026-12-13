@@ -1,0 +1,38 @@
+SM-T560 LineageOS 19.1 Preview 2 changes for art
+
+From https://github.com/Aleksa-1st/android_art-preview2-patches
+(preview2.patch, sha256 31eb49cef3f9f514921327d50e78ce5367279ec7043d65530728bea2543e5c3a), base f192ca3ca279cadc41aecd225c6b4d555bce6360.
+Credit: AOSP, LineageOS and the SM-T560 Preview 2 port contributors.
+---
+diff --git a/runtime/jit/jit_memory_region.cc b/runtime/jit/jit_memory_region.cc
+index 56407f58c04a7e4217eb62b750ec0fe3fad165bb..a6d0070439bc06cce2a704e38ced1a93d98d94c3 100644
+--- a/runtime/jit/jit_memory_region.cc
++++ b/runtime/jit/jit_memory_region.cc
+@@ -83,6 +83,18 @@ bool JitMemoryRegion::Initialize(size_t initial_capacity,
+   } else {
+     // Bionic supports memfd_create, but the call may fail on older kernels.
+     mem_fd = unique_fd(art::memfd_create("jit-cache", /* flags= */ 0));
++    bool sized_by_ashmem = false;
++#if defined(__BIONIC__) && defined(ART_TARGET)
++    if (mem_fd.get() < 0 && errno == ENOSYS) {
++      // Legacy Android kernels provide ashmem for shared mappings. Keep separate
++      // writable and executable views, as in the zygote cache on these kernels.
++      int ashmem_fd = -1;
++      if (PaletteAshmemCreateRegion("jit-cache", capacity, &ashmem_fd) == PALETTE_STATUS_OK) {
++        mem_fd.reset(ashmem_fd);
++        sized_by_ashmem = true;
++      }
++    }
++#endif
+     if (mem_fd.get() < 0) {
+       std::ostringstream oss;
+       oss << "Failed to initialize dual view JIT. memfd_create() error: " << strerror(errno);
+@@ -93,7 +105,7 @@ bool JitMemoryRegion::Initialize(size_t initial_capacity,
+         return false;
+       }
+       VLOG(jit) << oss.str();
+-    } else if (ftruncate(mem_fd, capacity) != 0) {
++    } else if (!sized_by_ashmem && ftruncate(mem_fd, capacity) != 0) {
+       std::ostringstream oss;
+       oss << "Failed to initialize memory file: " << strerror(errno);
+       *error_msg = oss.str();

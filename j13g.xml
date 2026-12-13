@@ -2,21 +2,14 @@
 <!--
      Local manifest for LineageOS 19.1 on the Samsung Galaxy J1 3G (SM-J100H).
 
-     Use it on top of the pinned SM-T560 Preview 2 manifest
-     (Aleksa-1st/android_manifest_gtelwifi_preview2, lineage-19.1-preview2):
-     it swaps the gtelwifi device, vendor and the gtel3g scx35-common,
-     hardware/sprd and kernel projects for the J1 ones, which already carry
-     the Preview 2 changes for those three projects.
+     Use it with the plain LineageOS 19.1 manifest
+     (https://github.com/LineageOS/android, branch lineage-19.1). Every
+     platform change the port needs is in device/samsung/j13g/patches and is
+     applied by device/samsung/j13g/apply-patches.sh.
 -->
 <manifest>
   <remote name="j13g" fetch="https://github.com/lineage-j13g" />
   <remote name="omnirom" fetch="https://github.com/omnirom" />
-
-  <remove-project name="Aleksa-1st/android_device_samsung_gtelwifi" />
-  <remove-project name="Aleksa-1st/android_vendor_samsung_gtelwifi-extraction" />
-  <remove-project name="gtel3g/android_device_samsung_scx35-common" />
-  <remove-project name="gtel3g/android_hardware_sprd" />
-  <remove-project name="gtel3g/android_kernel_samsung_gtel3g" />
 
   <project name="android_device_samsung_j13g" path="device/samsung/j13g" remote="j13g" revision="refs/heads/lineage-19.1" />
   <project name="android_device_samsung_scx35-common" path="device/samsung/scx35-common" remote="j13g" revision="refs/heads/lineage-19.1" />
