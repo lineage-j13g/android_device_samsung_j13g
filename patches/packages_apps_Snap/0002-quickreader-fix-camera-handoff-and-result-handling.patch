@@ -1,0 +1,406 @@
+diff --git a/quickReader/src/org/lineageos/quickreader/ScannerActivity.java b/quickReader/src/org/lineageos/quickreader/ScannerActivity.java
+index e07cd58..6ed8455 100644
+--- a/quickReader/src/org/lineageos/quickreader/ScannerActivity.java
++++ b/quickReader/src/org/lineageos/quickreader/ScannerActivity.java
+@@ -20,9 +20,12 @@ import android.app.Activity;
+ import android.app.AlertDialog;
+ import android.content.Intent;
+ import android.content.pm.PackageManager;
++import android.hardware.Camera;
+ import android.net.Uri;
+ import android.os.AsyncTask;
+ import android.os.Bundle;
++import android.os.Handler;
++import android.os.HandlerThread;
+ import android.provider.Settings;
+ import android.text.TextUtils;
+ import android.util.Log;
+@@ -32,14 +35,15 @@ import android.view.WindowManager;
+ import android.webkit.URLUtil;
+ import android.widget.FrameLayout;
+ import android.widget.ImageView;
++import android.widget.Toast;
+ 
+ import com.google.zxing.Result;
+ 
+-import java.util.concurrent.ExecutionException;
+ import java.util.regex.Matcher;
+ import java.util.regex.Pattern;
+ 
+-import com.android.camera.CameraActivity;
++import me.dm7.barcodescanner.core.CameraUtils;
++import me.dm7.barcodescanner.core.CameraWrapper;
+ import me.dm7.barcodescanner.zxing.ZXingScannerView;
+ 
+ import org.codeaurora.snapcam.R;
+@@ -58,16 +62,18 @@ public class ScannerActivity extends Activity implements ZXingScannerView.Result
+ 
+     public static final String SECURE_CAMERA_EXTRA = "secure_camera";
+ 
+-    private static ScannerIntentHelper sHelper;
+-
+-    private AnalyzeTask task;
+-
+     private ZXingScannerView mScanView;
+     private FrameLayout mIdentifyLayout;
+     private ImageView mIdentifyIcon;
+     private ImageView mFlashIcon;
+ 
+-    private boolean allowReading = true;
++    private HandlerThread mCameraThread;
++    private boolean mResumed;
++    private boolean mCameraOpening;
++    private boolean mCameraStarted;
++    private AnalyzeTask mAnalyzeTask;
++    private String mScannedText;
++    private ScannerIntentHelper mResult;
+ 
+     @Override
+     protected void onCreate(Bundle savedInstance) {
+@@ -94,8 +100,8 @@ public class ScannerActivity extends Activity implements ZXingScannerView.Result
+         mIdentifyLayout.setOnClickListener(v -> {
+             if (isSecure) {
+                 showClickErrorDialog();
+-            } else {
+-                sHelper.run(this);
++            } else if (mResult != null) {
++                mResult.run(this);
+             }
+         });
+         mFlashIcon.setOnClickListener(v -> toggleFlash());
+@@ -104,37 +110,72 @@ public class ScannerActivity extends Activity implements ZXingScannerView.Result
+         if (!hasCameraPermission()) {
+             requestPermission();
+         }
+-
+-        sHelper = ScannerIntentHelper.getInstance();
+-        task = new AnalyzeTask();
+     }
+ 
+     @Override
+     public void onResume() {
+         super.onResume();
+ 
++        mResumed = true;
++        startScanner();
++    }
++
++    private void startScanner() {
++        if (!mResumed || !hasCameraPermission() || mCameraOpening || mCameraStarted) {
++            return;
++        }
++        if (mCameraThread == null) {
++            mCameraThread = new HandlerThread("QuickReaderCamera");
++            mCameraThread.start();
++        }
++
++        mCameraOpening = true;
++        new Handler(mCameraThread.getLooper()).post(() -> {
++            int cameraId = CameraUtils.getDefaultCameraId();
++            Camera camera = CameraUtils.getCameraInstance(cameraId);
++            runOnUiThread(() -> attachCamera(camera, cameraId));
++        });
++    }
++
++    private void attachCamera(Camera camera, int cameraId) {
++        mCameraOpening = false;
++        if (!mResumed || !hasCameraPermission() || isFinishing()) {
++            if (camera != null) {
++                camera.release();
++            }
++            return;
++        }
++        if (camera == null) {
++            Toast.makeText(this, R.string.cannot_connect_camera, Toast.LENGTH_SHORT).show();
++            finish();
++            return;
++        }
+         mScanView.setResultHandler(this);
+-        mScanView.startCamera();
++        mScanView.setupCameraPreview(CameraWrapper.getWrapper(camera, cameraId));
++        mCameraStarted = true;
+     }
+ 
+     @Override
+     public void onPause() {
+-        super.onPause();
+-
+-        try {
+-            if (mScanView.getFlash()) {
+-                mScanView.setFlash(false);
+-                mFlashIcon.setImageResource(R.drawable.ic_flash_off);
+-            }
+-        } catch (Exception ignored) {
++        mResumed = false;
++        if (mAnalyzeTask != null) {
++            mAnalyzeTask.cancel(true);
++            mAnalyzeTask = null;
+         }
++        mScanView.setResultHandler(null);
++        mScanView.stopCamera();
++        mCameraStarted = false;
++        mScanView.setFlash(false);
++        mFlashIcon.setImageResource(R.drawable.ic_flash_off);
++        super.onPause();
+     }
+ 
+     @Override
+     public void onDestroy() {
++        if (mCameraThread != null) {
++            mCameraThread.quitSafely();
++        }
+         super.onDestroy();
+-
+-        mScanView.stopCamera();
+     }
+ 
+     @Override
+@@ -144,7 +185,9 @@ public class ScannerActivity extends Activity implements ZXingScannerView.Result
+             return;
+         }
+ 
+-        if (grantResults[0] != PackageManager.PERMISSION_GRANTED) {
++        if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
++            startScanner();
++        } else {
+             if (shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)) {
+                 showRationaleErrorDialog();
+             } else {
+@@ -155,27 +198,17 @@ public class ScannerActivity extends Activity implements ZXingScannerView.Result
+ 
+     @Override
+     public void handleResult(Result rawResult) {
+-        mScanView.resumeCameraPreview(this);
+-
+-        if (!allowReading) {
++        if (!mResumed || !mCameraStarted) {
+             return;
+         }
++        mScanView.resumeCameraPreview(this);
+ 
+-        if (task.getStatus() == AsyncTask.Status.RUNNING) {
++        String text = rawResult.getText();
++        if (mAnalyzeTask != null || TextUtils.isEmpty(text) || text.equals(mScannedText)) {
+             return;
+         }
+-
+-        allowReading = false;
+-        task = new AnalyzeTask();
+-        task.execute(rawResult.getText());
+-
+-        try {
+-            int result = task.get();
+-            postAnalyze(result);
+-            allowReading = true;
+-        } catch (InterruptedException | ExecutionException e) {
+-            Log.e(TAG, e.getMessage());
+-        }
++        mAnalyzeTask = new AnalyzeTask(text);
++        mAnalyzeTask.execute();
+     }
+ 
+     private boolean hasCameraPermission() {
+@@ -222,14 +255,6 @@ public class ScannerActivity extends Activity implements ZXingScannerView.Result
+                 .show();
+     }
+ 
+-    private void postAnalyze(int result) {
+-        if (result == 0 || !sHelper.isValid()) {
+-            return;
+-        }
+-
+-        showScanResult(result);
+-    }
+-
+     private void showScanResult(int imageResource) {
+         mIdentifyIcon.setImageResource(imageResource);
+ 
+@@ -243,12 +268,19 @@ public class ScannerActivity extends Activity implements ZXingScannerView.Result
+     }
+ 
+     private void toggleFlash() {
+-        boolean isEnabled = mScanView.getFlash();
+-        mScanView.setFlash(!isEnabled);
+-        mFlashIcon.setImageResource(isEnabled ? R.drawable.ic_flash_off : R.drawable.ic_flash_on);
++        if (!mCameraStarted) {
++            return;
++        }
++        try {
++            mScanView.setFlash(!mScanView.getFlash());
++            mFlashIcon.setImageResource(mScanView.getFlash()
++                    ? R.drawable.ic_flash_on : R.drawable.ic_flash_off);
++        } catch (RuntimeException e) {
++            Log.w(TAG, "Unable to toggle the scanner flash", e);
++        }
+     }
+ 
+-    private static class AnalyzeTask extends AsyncTask<String, Void, Integer> {
++    private class AnalyzeTask extends AsyncTask<Void, Void, Integer> {
+         private static final String ID_SMS = "smsto:";
+         private static final String ID_EMAIL = "mailto:";
+         private static final String ID_PHONE = "tel:";
+@@ -258,60 +290,69 @@ public class ScannerActivity extends Activity implements ZXingScannerView.Result
+         private static final String ID_MECARD = "MECARD:";
+         private static final String ID_MEBKM_URL = "MEBKM:TITLE:";
+ 
+-        @Override
+-        protected Integer doInBackground(String... params) {
+-            if (params.length == 0) {
+-                return null;
+-            }
++        private final String content;
++        private final ScannerIntentHelper helper = new ScannerIntentHelper();
+ 
+-            String content = params[0];
+-            int icon;
+-
+-            if (TextUtils.isEmpty(content)) {
+-                return null;
+-            }
++        AnalyzeTask(String content) {
++            this.content = content;
++        }
+ 
+-            sHelper.reset();
++        @Override
++        protected Integer doInBackground(Void... unused) {
++            int icon;
+ 
+             if (content.startsWith(ID_SMS)) {
+                 icon = R.drawable.ic_sms;
+-                sHelper.setSMSIntent(content);
++                helper.setSMSIntent(content);
+             } else if (content.startsWith(ID_EMAIL)) {
+                 icon = R.drawable.ic_email;
+             } else if (content.startsWith(ID_PHONE)) {
+                 icon = R.drawable.ic_phone;
+-                sHelper.setUriIntent(content);
++                helper.setUriIntent(content);
+             } else if (content.startsWith(ID_LOCATION)) {
+-                sHelper.setUriIntent(content);
++                helper.setUriIntent(content);
+                 icon = R.drawable.ic_location;
+             } else if (content.startsWith(ID_VEVENT)) {
+-                sHelper.setCalendarIntent(content);
++                helper.setCalendarIntent(content);
+                 icon = R.drawable.ic_event;
+             } else if (content.startsWith(ID_MECARD)) {
+-                sHelper.setContactIntent(content.replace(ID_MECARD, ""), false);
++                helper.setContactIntent(content.replace(ID_MECARD, ""), false);
+                 icon = R.drawable.ic_contact;
+             } else if (content.startsWith(ID_VCARD)) {
+-                sHelper.setContactIntent(content, true);
++                helper.setContactIntent(content, true);
+                 icon = R.drawable.ic_contact;
+             } else if (content.startsWith(ID_MEBKM_URL)) {
+-                sHelper.setMeBkmUrl(content);
++                helper.setMeBkmUrl(content);
+                 icon = R.drawable.ic_http;
+             } else {
+                 String properContent = smartUrlFilter(content);
+ 
+                 if (TextUtils.isEmpty(properContent)) {
+                     // Fallback to plain text
+-                    sHelper.setText(content);
++                    helper.setText(content);
+                     return R.drawable.ic_text;
+                 }
+ 
+-                sHelper.setUriIntent(properContent);
++                helper.setUriIntent(properContent);
+                 icon = R.drawable.ic_http;
+             }
+ 
+             return icon;
+         }
+ 
++        @Override
++        protected void onPostExecute(Integer icon) {
++            if (mAnalyzeTask != this || !mResumed) {
++                return;
++            }
++            mAnalyzeTask = null;
++            mScannedText = content;
++            if (helper.isValid()) {
++                mResult = helper;
++                showScanResult(icon);
++            }
++        }
++
+         /**
+          * Attempts to determine whether user input is a URL or search
+          * terms.  Anything with a space is passed to search if canBeSearch is true.
+diff --git a/quickReader/src/org/lineageos/quickreader/ScannerIntentHelper.java b/quickReader/src/org/lineageos/quickreader/ScannerIntentHelper.java
+index c8fa500..6672e3b 100644
+--- a/quickReader/src/org/lineageos/quickreader/ScannerIntentHelper.java
++++ b/quickReader/src/org/lineageos/quickreader/ScannerIntentHelper.java
+@@ -53,23 +53,10 @@ class ScannerIntentHelper {
+ 
+     private static final String MEBKM_URL = "URL:";
+ 
+-    private static ScannerIntentHelper INSTANCE;
+-
+     private Intent mIntent;
+ 
+     private String mScannedText;
+ 
+-    private ScannerIntentHelper() {
+-    }
+-
+-    static ScannerIntentHelper getInstance() {
+-        if (INSTANCE == null) {
+-            INSTANCE = new ScannerIntentHelper();
+-        }
+-
+-        return INSTANCE;
+-    }
+-
+     void run(Context context) {
+         if (mIntent == null) {
+             showScannedText(context);
+@@ -78,11 +65,6 @@ class ScannerIntentHelper {
+         }
+     }
+ 
+-    void reset() {
+-        mIntent = null;
+-        mScannedText = null;
+-    }
+-
+     boolean isValid() {
+         return mIntent != null || !TextUtils.isEmpty(mScannedText);
+     }
+@@ -122,7 +104,11 @@ class ScannerIntentHelper {
+     }
+ 
+     void setSMSIntent(String text) {
+-        String[] data = text.split(":");
++        String[] data = text.split(":", 3);
++        if (data.length < 2 || TextUtils.isEmpty(data[1])) {
++            setText(text);
++            return;
++        }
+ 
+         mIntent = new Intent(Intent.ACTION_SENDTO, Uri.parse(SMS_URI + data[1]));
+         if (data.length > 2) {
+diff --git a/src/com/android/camera/CameraActivity.java b/src/com/android/camera/CameraActivity.java
+index 4fa49b9..0ed0a56 100755
+--- a/src/com/android/camera/CameraActivity.java
++++ b/src/com/android/camera/CameraActivity.java
+@@ -1767,6 +1767,7 @@ public class CameraActivity extends Activity
+         mCurrentModule.onPauseBeforeSuper();
+         super.onPause();
+         mCurrentModule.onPauseAfterSuper();
++        mForceReleaseCamera = false;
+ 
+         mPaused = true;
+     }
+@@ -2178,6 +2179,8 @@ public class CameraActivity extends Activity
+         if (moduleIndex == ModuleSwitcher.QR_MODULE_INDEX) {
+             Intent intent = new Intent(this, ScannerActivity.class);
+             intent.putExtra(SECURE_CAMERA_EXTRA, mSecureCamera);
++            // QuickReader opens a separate Camera1 session after this activity pauses.
++            mForceReleaseCamera = true;
+             startActivity(intent);
+             return;
+         }
