@@ -13,7 +13,7 @@ repo init -u https://github.com/LineageOS/android.git \
   -b c7b3d4b65b79e2e0d6a891547ad138e1fcdafb56 \
   --manifest-upstream-branch lineage-17.1 --depth=1 --no-clone-bundle
 mkdir -p .repo/local_manifests
-curl -fsSL https://raw.githubusercontent.com/lineage-j13g/android_device_samsung_j13g/codex/j13g-erofs/j13g.xml \
+curl -fsSL https://raw.githubusercontent.com/lineage-j13g/android_device_samsung_j13g/lineage-17.1-erofs/j13g.xml \
   -o .repo/local_manifests/j13g.xml
 repo sync -c -j8 --fail-fast
 
@@ -23,6 +23,8 @@ lunch lineage_j13g-userdebug
 m bootimage recoveryimage systemimage
 mka bacon
 ```
+
+For an existing checkout, refresh `.repo/local_manifests/j13g.xml` from the URL above before syncing. The patch script prepares `external/erofs-utils/Android.bp` for Android 10 and can be rerun after an interrupted build.
 
 Use the full OTA to install or update this branch. Recovery replaces the system image at the block level. The mounted filesystem is immutable, so the OTA skips `addon.d` restoration. Include any system-file customizations in the image before building it. Returning to the ext4 branch also requires its full OTA and matching boot image.
 

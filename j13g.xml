@@ -3,10 +3,10 @@
   <remote name="j13g" fetch="https://github.com/lineage-j13g" />
   <remote name="omnirom" fetch="https://github.com/omnirom" />
   <remote name="aosp-erofs" fetch="https://android.googlesource.com/" />
-  <project clone-depth="1" name="android_device_samsung_j13g" path="device/samsung/j13g" remote="j13g" upstream="refs/heads/codex/j13g-erofs" revision="refs/heads/codex/j13g-erofs" />
+  <project clone-depth="1" name="android_device_samsung_j13g" path="device/samsung/j13g" remote="j13g" upstream="refs/heads/lineage-17.1-erofs" revision="refs/heads/lineage-17.1-erofs" />
   <project clone-depth="1" name="android_device_samsung_scx35-common" path="device/samsung/scx35-common" remote="j13g" upstream="refs/heads/lineage-17.1" revision="67e8c8bf9663a217051e0cebd43e194de18ce119" />
   <project clone-depth="1" name="android_hardware_sprd" path="hardware/sprd" remote="j13g" upstream="refs/heads/lineage-17.1" revision="23c76795a4f8730dc45c34ec914195599520fb67" />
-  <project clone-depth="1" name="android_kernel_samsung_j13g" path="kernel/samsung/j13g" remote="j13g" upstream="refs/heads/codex/j13g-erofs" revision="245e8e95bb932119db448c138cd0b21427884205" />
+  <project clone-depth="1" name="android_kernel_samsung_j13g" path="kernel/samsung/j13g" remote="j13g" upstream="refs/heads/lineage-17.1-erofs" revision="245e8e95bb932119db448c138cd0b21427884205" />
   <project clone-depth="1" name="android_vendor_samsung_j13g" path="vendor/samsung/j13g" remote="j13g" upstream="refs/heads/lineage-17.1" revision="88ca5690e6c8dbf8092d105f07936f6a26aa44ad" />
   <project clone-depth="1" name="android_prebuilts_gcc_linux-x86_arm_arm-eabi-4.7" path="prebuilts/gcc/linux-x86/arm/arm-eabi-4.7" remote="omnirom" upstream="refs/heads/android-5.1" revision="8b880805d454664b3eed11d0f053cdeafa1ff06e" />
   <project clone-depth="1" name="platform/external/erofs-utils" path="external/erofs-utils" remote="aosp-erofs" revision="refs/tags/android-12.1.0_r1" />
