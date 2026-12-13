@@ -11,5 +11,6 @@
   <extend-project name="LineageOS/android_build" path="build/make" revision="71a47798ac090b81c6b7db0b5c470f1fa3e604cd" upstream="refs/heads/lineage-17.1" />
   <extend-project name="LineageOS/android_system_core" path="system/core" revision="6d27634866be5b646a8cea1f9abeae902fd831e5" upstream="refs/heads/lineage-17.1" />
   <extend-project name="LineageOS/android_frameworks_base" path="frameworks/base" revision="2fd409fbf482fb0ec2bc9507dd9daa8b773fb40d" upstream="refs/heads/lineage-17.1" />
+  <extend-project name="LineageOS/android_packages_apps_Snap" path="packages/apps/Snap" revision="61d0ba66d926d57eb11031337d2a14eb0ce620d9" upstream="refs/heads/lineage-17.1" />
   <extend-project name="LineageOS/android_vendor_lineage" path="vendor/lineage" revision="e85694867b50377d7cfc82edd7417dde0b5ac386" upstream="refs/heads/lineage-17.1" />
 </manifest>

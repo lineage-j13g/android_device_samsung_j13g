@@ -36,10 +36,7 @@ DEVICE_MANIFEST_FILE += device/samsung/j13g/configs/manifest.xml
 # Bootloader
 TARGET_BOOTLOADER_BOARD_NAME := SC7727S
 
-# Partitions (SM-J100H, 4 GB eMMC; We use a custom partition layout to fit Lineage 16.0/17.1 - and optionally 18.1/19.1)
-# /system is ~1.5 GB
-# /data is ~2 GB
-# /cache is ~64 MB
+# Stock SM-J100H partition layout (4 GB eMMC).
 BOARD_BOOTIMAGE_PARTITION_SIZE := 16777216
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 16777216
 BOARD_SYSTEMIMAGE_PARTITION_SIZE := 1090519040
