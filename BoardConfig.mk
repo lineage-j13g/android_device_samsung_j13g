@@ -30,7 +30,8 @@ TARGET_PROCESS_SDK_VERSION_OVERRIDE += \
     /system/vendor/bin/hw/android.hardware.camera.provider@2.4-service=22 \
     /system/vendor/bin/hw/android.hardware.media.omx@1.0-service=22
 
-# Device-specific VINTF and SELinux policy
+# VINTF: the scx35-common HALs plus the J1 radio HALs
+DEVICE_MANIFEST_FILE := device/samsung/scx35-common/configs/manifest.common.xml
 DEVICE_MANIFEST_FILE += device/samsung/j13g/configs/manifest.xml
 
 # Bootloader
@@ -47,6 +48,19 @@ BOARD_FLASH_BLOCK_SIZE := 131072
 TARGET_USERIMAGES_USE_EXT4 := true
 
 BOARD_ROOT_EXTRA_FOLDERS := efs productinfo
+
+# /system: Android 11 with full dexpreopt does not fit 1,040 MiB as ext4.
+# The default is a read-only LZ4HC EROFS image (kernel lineage-18.1 has the
+# 3.10 EROFS backport; build/make gets mkfs.erofs support from
+# patches/build_make). J13G_SYSTEM_EROFS=false builds ext4 instead and only
+# dexpreopts the boot image and system_server to make it fit; apps are then
+# compiled on the phone at first boot. fstab.sc8830 lists both types.
+J13G_SYSTEM_EROFS ?= true
+ifeq ($(J13G_SYSTEM_EROFS),true)
+BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := erofs
+else
+WITH_DEXPREOPT_BOOT_IMG_AND_SYSTEM_SERVER_ONLY := true
+endif
 
 # Camera HAL1 hack
 TARGET_HAS_LEGACY_CAMERA_HAL1 := true

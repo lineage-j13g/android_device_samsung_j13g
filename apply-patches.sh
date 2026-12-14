@@ -33,10 +33,14 @@ apply_series() {
     done
 }
 
+apply_series build/make build_make
 apply_series frameworks/base frameworks_base
-apply_series vendor/lineage vendor_lineage
+apply_series frameworks/av frameworks_av
+apply_series frameworks/native frameworks_native
 apply_series system/core system_core
-apply_series hardware/broadcom/wlan hardware_broadcom_wlan
+apply_series external/wpa_supplicant_8 external_wpa_supplicant_8
 apply_series packages/apps/Snap packages_apps_Snap
+apply_series hardware/broadcom/wlan hardware_broadcom_wlan
+python3 "$DEVICE_DIR/tools/prepare-erofs-utils.py" "$TOP/external/erofs-utils/Android.bp"
 
 echo "All j13g source patches applied."

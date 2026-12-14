@@ -133,7 +133,7 @@ PRODUCT_COPY_FILES += device/samsung/j13g/configs/permissions/j13g_excluded_hard
 PRODUCT_PACKAGES += \
     fstab.sc8830
 
-# Android 10 first-stage init needs the hardware fstab in its ramdisk.
+# First-stage init reads the hardware fstab from its ramdisk.
 PRODUCT_COPY_FILES += \
     device/samsung/j13g/rootdir/fstab.sc8830:$(TARGET_COPY_OUT_RAMDISK)/fstab.sc8830
 
