@@ -38,11 +38,24 @@ apply_series() {
     patches=("$DEVICE_DIR/patches/$directory"/*.patch)
     shopt -u nullglob
 
-    for patch in "${patches[@]}"; do
+    # A later patch in a series can change lines an earlier one added
+    # (system/core 0002 does), so an earlier patch may no longer reverse-apply
+    # once the series is in. Find the last patch that is already applied and
+    # treat everything before it as applied too.
+    local first=0 i
+    for ((i = ${#patches[@]} - 1; i >= 0; i--)); do
+        if git -C "$TOP/$project" apply \
+            --reverse --check "${patches[$i]}" >/dev/null 2>&1; then
+            first=$((i + 1))
+            break
+        fi
+    done
+
+    for ((i = 0; i < ${#patches[@]}; i++)); do
+        patch="${patches[$i]}"
         echo "==> $project: $(basename "$patch")"
 
-        if git -C "$TOP/$project" apply \
-            --reverse --check "$patch" >/dev/null 2>&1; then
+        if ((i < first)); then
             echo "    already applied"
         elif git -C "$TOP/$project" apply \
             --check "$patch" >/dev/null 2>&1; then
