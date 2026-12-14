@@ -34,7 +34,7 @@ ro.ril.telephony.mqanelements=6
 persist.sys.sprd.modemreset=0
 
 # Display: 4.3" 480x800 WVGA, 56 x 94 mm active area
-ro.sf.lcd_density=240
+ro.sf.lcd_density=213
 ro.sf.lcd_width=56
 ro.sf.lcd_height=94
 ro.product.hardware=PIKEAYOUNG2DTV_V1.0.0
