@@ -29,17 +29,12 @@ DEVICE_PACKAGE_OVERLAYS += device/samsung/j13g/overlay-perf
 # ---- Memory --------------------------------------------------------------
 
 # lmkd: Linux 3.10 has no PSI. lmkd programs the in-kernel lowmemorykiller
-# minfree tables, and kills the heaviest task within a level first.
+# minfree tables. (go_defaults_*.prop already set kill_heaviest_task,
+# madvise-random and the 10-day dexopt downgrade; Android 12 rejects a
+# second assignment of the same property in build.prop.)
 PRODUCT_PROPERTY_OVERRIDES += \
 	ro.lmk.use_psi=false \
-	ro.lmk.use_minfree_levels=true \
-	ro.lmk.kill_heaviest_task=true
-
-# ART: random readahead for dex/oat page faults (less page cache churn), and
-# drop compiled code of apps not used for 10 days back to verify.
-PRODUCT_PROPERTY_OVERRIDES += \
-	dalvik.vm.madvise-random=true \
-	pm.dexopt.downgrade_after_inactive_days=10
+	ro.lmk.use_minfree_levels=true
 
 # A bounded JIT code cache (the kernel now has memfd_create()).
 PRODUCT_PROPERTY_OVERRIDES += \
