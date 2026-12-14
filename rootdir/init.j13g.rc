@@ -3,8 +3,15 @@
 
 # ---- Memory: 512 MB RAM ------------------------------------------------
 on late-fs
-    # zram swap (size from fstab.sc8830).  Nothing else enables swap.
-    swapon_all /fstab.sc8830
+    # zram swap: 384 MB (75% of RAM), LZO (the only compressor of this zram).
+    # Not done with swapon_all: Android 12's fs_mgr always opens
+    # /sys/block/zram0/max_comp_streams first, the 3.10 staging zram has no
+    # such file, and fs_mgr then skips the device, leaving the phone without
+    # swap.
+    write /sys/block/zram0/reset 1
+    write /sys/block/zram0/disksize 402653184
+    exec -- /system/bin/mkswap /dev/block/zram0
+    exec -- /system/bin/swapon /dev/block/zram0
 
 on post-fs-data
     # SM5701 flash LED (rear camera flash / torch)

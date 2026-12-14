@@ -39,7 +39,7 @@ ro.sf.lcd_width=56
 ro.sf.lcd_height=94
 ro.product.hardware=PIKEAYOUNG2DTV_V1.0.0
 
-# Memory: 512 MB RAM.  zram swap is set up by fstab.sc8830 + init.j13g.rc.
+# Memory: 512 MB RAM.  zram swap is set up by init.j13g.rc.
 # KSM merges identical pages (scx35-common init.sc8830.rc: 100 pages/500 ms).
 ro.config.ksm.support=true
 
