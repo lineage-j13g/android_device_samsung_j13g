@@ -1,0 +1,34 @@
+# Android fstab file for the Samsung Galaxy J1 3G (SM-J100H, j13g).
+# The filesystem that contains the filesystem checker binary (typically /system) cannot
+# specify MF_CHECK, and must come before any filesystems that do specify MF_CHECK
+#
+# Partition names are the j13g's (sprd-sdhci.3 = eMMC): system, userdata,
+# CSC (cache), efs, KERNEL, RECOVERY - as in the j13g TWRP fstab.  prodnv
+# and HIDDEN are not listed there, so they are nofail.  Device paths for vold
+# are those of the 3.10 kernel: sprd-sdhci.0 = microSD (mmc1),
+# f5116000.usb = DWC OTG.
+# <src>                                         <mnt_point>  <type>  <mnt_flags and options>             <fs_mgr_flags>
+
+# Recovery copy of fstab.sc8830. Recovery formats and mounts /system with
+# the first entry for it and can only create ext4, so ext4 comes first
+# here; "Format system" then works. Installing a ROM zip writes the whole
+# partition image (EROFS or ext4) and needs no format.
+/dev/block/platform/sprd-sdhci.3/by-name/system   /system      ext4 ro,errors=panic                                                             wait,first_stage_mount
+/dev/block/platform/sprd-sdhci.3/by-name/system   /system      erofs ro                                                                         wait,first_stage_mount
+/dev/block/platform/sprd-sdhci.3/by-name/userdata /data        ext4 nosuid,nodev,noatime,noauto_da_alloc,journal_async_commit,errors=panic wait,check,formattable,encryptable=footer
+/dev/block/platform/sprd-sdhci.3/by-name/CSC      /cache       ext4 nosuid,nodev,noatime,noauto_da_alloc,journal_async_commit,errors=panic wait,check,formattable
+/dev/block/platform/sprd-sdhci.3/by-name/efs      /efs         ext4 nosuid,nodev,noatime,noauto_da_alloc,journal_async_commit,errors=panic wait,check
+/dev/block/platform/sprd-sdhci.3/by-name/prodnv   /productinfo ext4 nosuid,nodev,noatime,noauto_da_alloc,journal_async_commit,errors=panic wait,check,nofail
+
+# Boot partitions
+/dev/block/platform/sprd-sdhci.3/by-name/KERNEL   /boot        emmc defaults                                                                recoveryonly
+/dev/block/platform/sprd-sdhci.3/by-name/RECOVERY /recovery    emmc defaults                                                                recoveryonly
+/dev/block/platform/sprd-sdhci.3/by-name/HIDDEN   /preload     ext4 defaults                                                                recoveryonly,nofail
+
+# VOLD
+/devices/sprd-sdhci.0/mmc_host/mmc1*              auto         auto defaults                                                                voldmanaged=sdcard1:auto,encryptable=userdata
+/devices/f5116000.usb/usb*                        auto         auto defaults                                                                voldmanaged=usb:auto
+
+# zram swap: 384 MB (75% of RAM), LZO (the only compressor of the 3.10 zram).
+# fs_mgr sets the size; init.j13g.rc runs swapon_all.
+/dev/block/zram0                                  none         swap defaults                                                                zramsize=402653184

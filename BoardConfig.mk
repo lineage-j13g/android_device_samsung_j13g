@@ -152,7 +152,7 @@ BOARD_SEPOLICY_DIRS += device/samsung/j13g/sepolicy
 
 # Recovery
 TARGET_SPRD_CHARGER_BACKLIGHT_POWER := /sys/class/backlight/panel/bl_power
-TARGET_RECOVERY_FSTAB := device/samsung/j13g/rootdir/fstab.sc8830
+TARGET_RECOVERY_FSTAB := device/samsung/j13g/rootdir/recovery.fstab
 # sprdfb scans 32bpp as ABGR + R/B switch = memory bytes R,G,B,A (verified
 # on a J100H: BGRA_8888 turned the recovery accent olive).  Also used by the
 # healthd charger UI via libminui.
