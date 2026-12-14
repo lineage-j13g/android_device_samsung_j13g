@@ -76,4 +76,7 @@ apply_series system/bpf system_bpf
 apply_series system/libhidl system_libhidl
 apply_series system/vold system_vold
 
+# Fixes from later upstream releases.
+apply_series external/minijail external_minijail
+
 echo "All j13g source patches applied."

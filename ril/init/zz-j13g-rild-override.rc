@@ -1,0 +1,12 @@
+# hardware/ril installs /vendor/etc/init/rild.rc, which starts the AOSP rild
+# as vendor.ril-daemon with no arguments and without the libril_shim
+# preload. The J1 starts its own ril-daemon (rild.legacy.rc) with the SPRD
+# modem arguments; two rild processes would fight over the modem. Keep the
+# AOSP service defined but never started. (This file sorts after rild.rc,
+# so its definition overrides the earlier one.)
+service vendor.ril-daemon /vendor/bin/hw/rild
+    override
+    class main
+    disabled
+    user radio
+    group radio

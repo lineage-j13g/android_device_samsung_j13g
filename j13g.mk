@@ -78,7 +78,8 @@ PRODUCT_COPY_FILES += \
 	$(LOCAL_PATH)/ril/init/phoneserver.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/phoneserver.rc \
 	$(LOCAL_PATH)/ril/init/refnotify.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/refnotify.rc \
 	$(LOCAL_PATH)/ril/init/rild.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/rild.legacy.rc \
-	$(LOCAL_PATH)/ril/init/smd_symlink.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/smd_symlink.rc
+	$(LOCAL_PATH)/ril/init/smd_symlink.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/smd_symlink.rc \
+	$(LOCAL_PATH)/ril/init/zz-j13g-rild-override.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/zz-j13g-rild-override.rc
 
 # Boot animation
 TARGET_SCREEN_HEIGHT := 800

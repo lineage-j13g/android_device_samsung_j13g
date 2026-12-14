@@ -22,6 +22,7 @@ a plain `repo sync` of `lineage-19.1` checks out.
 | `system_bpf` | system/bpf | Preview 2 fork: bpfloader without kernel eBPF |
 | `system_libhidl` | system/libhidl | Preview 2 fork: no false race warning for manifest HALs |
 | `system_vold` | system/vold | Preview 2 fork: unsupported project quota is not fatal |
+| `external_minijail` | external/minijail | Upstream 7e8cd81: check `feof()` instead of a stale `errno` at the end of a seccomp policy file (Android 12 media services aborted with "getmultiline() failed") |
 
 The `0001-SM-T560-Preview-2-*.patch` files are the `preview2.patch` files of
 the Aleksa-1st `*-preview2-patches` repositories, unchanged (a short header
