@@ -45,4 +45,10 @@ LOCAL_OVERRIDES_MODULES := \
 	Launcher3QuickStep \
 	QuickSearchBox
 endif
+# build-manifest runs `repo manifest` (vendor/lineage/config/common.mk). It
+# only records the source revisions in /system/etc/build-manifest.xml, so
+# skip it in checkouts without the repo metadata.
+ifeq ($(wildcard .repo/repo/repo),)
+LOCAL_OVERRIDES_MODULES += build-manifest
+endif
 include $(BUILD_PREBUILT)
