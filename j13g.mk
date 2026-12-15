@@ -62,6 +62,7 @@ PRODUCT_PACKAGES += \
 PRODUCT_PROPERTY_OVERRIDES += \
 	ro.radio.modemtype=w \
 	rild.libpath=/system/vendor/lib/libsecril-shim.so \
+	vendor.rild.libpath=/system/vendor/lib/libsecril-shim.so \
 	ro.com.android.mobiledata=false
 
 PRODUCT_COPY_FILES += \
