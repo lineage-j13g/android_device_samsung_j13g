@@ -10,7 +10,7 @@ This device tree targets j13g and j13gxx, including the dual-SIM SM-J100H/DS, on
 | `device/samsung/scx35-common` | `lineage-19.1` | J1 lineage-17.1 tree merged with the SM-T560 Preview 2 scx35-common changes |
 | `hardware/sprd` | `lineage-19.1` | J1 lineage-17.1 tree merged with the Preview 2 hardware/sprd changes |
 | `kernel/samsung/j13g` | `lineage-19.1` | J1 3.10.108 with the EROFS/LZ4 backport, the Preview 2 Android 12 interfaces (binder security contexts, MFP) and the newer syscalls (seccomp with TSYNC, sched_setattr/getattr, getrandom, memfd_create, execveat, membarrier, mlock2, copy_file_range, preadv2/pwritev2, pkeys, statx, close_range, openat2, faccessat2) |
-| `vendor/samsung/j13g` | `lineage-17.1` | Unchanged |
+| `vendor/samsung/j13g` | `lineage-19.1` | lineage-17.1 + libmorpho_easy_hdr without its text relocation |
 | Everything else | LineageOS `lineage-19.1` | Unmodified until `apply-patches.sh` runs |
 
 `apply-patches.sh` applies `patches/` to a plain LineageOS 19.1 checkout: the SM-T560 (gtelwifi) Preview 2 platform patches, the changes from the Preview 2 forks (LineageOS interfaces, Settings, SetupWizard, bpf, libhidl, vold) and the J1 patches. `patches/README.md` lists them. No Preview 2 repository has to be cloned.

@@ -15,6 +15,6 @@
   <project name="android_device_samsung_scx35-common" path="device/samsung/scx35-common" remote="j13g" revision="refs/heads/lineage-19.1" />
   <project name="android_hardware_sprd" path="hardware/sprd" remote="j13g" revision="refs/heads/lineage-19.1" />
   <project name="android_kernel_samsung_j13g" path="kernel/samsung/j13g" remote="j13g" revision="refs/heads/lineage-19.1" />
-  <project name="android_vendor_samsung_j13g" path="vendor/samsung/j13g" remote="j13g" revision="88ca5690e6c8dbf8092d105f07936f6a26aa44ad" upstream="refs/heads/lineage-17.1" />
+  <project name="android_vendor_samsung_j13g" path="vendor/samsung/j13g" remote="j13g" revision="lineage-19.1" />
   <project clone-depth="1" name="android_prebuilts_gcc_linux-x86_arm_arm-eabi-4.7" path="prebuilts/gcc/linux-x86/arm/arm-eabi-4.7" remote="omnirom" revision="8b880805d454664b3eed11d0f053cdeafa1ff06e" upstream="refs/heads/android-5.1" />
 </manifest>
