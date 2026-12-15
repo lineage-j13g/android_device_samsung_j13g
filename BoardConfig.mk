@@ -122,7 +122,8 @@ MALLOC_SVELTE := true
 # SELinux (j13g block devices and sysfs nodes)
 BOARD_SEPOLICY_DIRS += device/samsung/j13g/sepolicy
 
-# The J1 framebuffer has no FBIOBLANK support. Use KTD2801's backlight power.
+# Charger blanking: sprdfb FBIOBLANK powers the panel (kernel lineage-16.0-3.10.108,
+# from lineage-17.1), and KTD2801's bl_power switches the backlight.
 TARGET_SPRD_CHARGER_BACKLIGHT_POWER := /sys/class/backlight/panel/bl_power
 
 # Recovery
