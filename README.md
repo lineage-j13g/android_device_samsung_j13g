@@ -29,7 +29,11 @@ The image builder stops the build if the system image is larger than the partiti
 * Android Go (`go_defaults_512.mk`): low-RAM mode, profile-based boot image, in-process network stack and tethering. The launcher is the standard Trebuchet with Quickstep recents (the Go variant is disabled for now).
 * JIT is back on, with a 16 MiB code cache cap: the kernel now has `memfd_create()`. Apps are verified at first boot and compiled with speed-profile in the background.
 * dex2oat uses one core in the background and two for installs.
-* lmkd drives the in-kernel lowmemorykiller (no PSI on 3.10). zram (384 MiB), KSM and the VM and eMMC tuning from the lineage-17.1 tree are kept.
+* The kernel has backported pressure stall information (`/proc/pressure`), so lmkd runs in its normal userspace PSI mode with the Android Go thresholds; the in-kernel lowmemorykiller is no longer built.
+* zram: 384 MiB with LZ4 and two compression streams (the 3.18+ zram driver, backported). It is set up from `init.j13g.rc`, because Android 12's `swapon_all` expects zram settings the old driver lacked.
+* Cached apps are compacted into zram: the framework falls back to `/proc/PID/reclaim` (per-process reclaim, backported) when `process_madvise()` is missing, and `init.j13g.rc` switches `use_compaction` on after boot.
+* The kernel runs at 250 Hz with the deadline I/O scheduler (reads expire after 100 ms, writes after 2.5 s). KSM and the VM tuning from the lineage-17.1 tree are kept.
+* Per-UID CPU, frequency and I/O statistics (`/proc/uid_time_in_state`, `/proc/uid_cputime`, `/proc/uid_io`) are available for battery and storage stats.
 * Window and transition animations default to 0.5x. Samsung's RTCC reclaimer is disabled in the kernel.
 
 ## Build
@@ -56,6 +60,21 @@ Build the boot and recovery images first: they test the kernel, the dt.img and t
 ## Install
 
 The ROM needs a TWRP that can write the system partition as a block device. Install the full OTA zip. An EROFS system cannot be updated file by file: there are no incremental OTAs, and addon.d scripts (for example GApps backups) are not restored.
+
+## Optional: f2fs for /data
+
+The kernel carries f2fs from Linux 4.11 (the maintainer's 3.10 backport), and the fstab mounts `/data` as either ext4 or f2fs, so switching is optional and needs a wipe of `/data`. f2fs handles the small random writes Android makes far better than ext4 on this eMMC.
+
+Back up first: this erases apps and internal storage. In recovery, open a shell (`adb shell`) and run:
+
+```sh
+umount /data 2>/dev/null
+make_f2fs -f /dev/block/platform/sprd-sdhci.3/by-name/userdata
+```
+
+Use the plain `make_f2fs` command above, not recovery's "Format data". That formats ext4, and Android's own formatting turns on newer f2fs features (quota, verity) that this f2fs does not know. To go back, use "Format data" in recovery.
+
+Recovery itself mounts `/data` through the first (ext4) entry, so it cannot open an f2fs `/data`. Installing ROM zips does not need it.
 
 ## Status
 

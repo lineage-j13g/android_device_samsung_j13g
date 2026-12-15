@@ -63,6 +63,8 @@ BOARD_CACHEIMAGE_PARTITION_SIZE := 209715200
 BOARD_CACHEIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_FLASH_BLOCK_SIZE := 131072
 TARGET_USERIMAGES_USE_EXT4 := true
+# make_f2fs and fsck.f2fs for an f2fs /data (optional, see README)
+TARGET_USERIMAGES_USE_F2FS := true
 
 # These mount points must exist on the read-only system root.
 BOARD_ROOT_EXTRA_FOLDERS := efs productinfo persdata

@@ -13,7 +13,11 @@
 # next entry for the same mount point, so an ext4 build boots too.
 /dev/block/platform/sprd-sdhci.3/by-name/system   /system      erofs ro                                                                         wait,first_stage_mount
 /dev/block/platform/sprd-sdhci.3/by-name/system   /system      ext4 ro,errors=panic                                                             wait,first_stage_mount
+# /data: ext4 by default. A /data formatted as f2fs (README) mounts through
+# the f2fs entry; fs_mgr tries each entry of a mount point in turn and only
+# formats a partition that is completely blank.
 /dev/block/platform/sprd-sdhci.3/by-name/userdata /data        ext4 nosuid,nodev,noatime,noauto_da_alloc,journal_async_commit,errors=panic wait,check,formattable,encryptable=footer
+/dev/block/platform/sprd-sdhci.3/by-name/userdata /data        f2fs nosuid,nodev,noatime,background_gc=on,inline_xattr,inline_data,inline_dentry,flush_merge,extent_cache wait,check
 /dev/block/platform/sprd-sdhci.3/by-name/CSC      /cache       ext4 nosuid,nodev,noatime,noauto_da_alloc,journal_async_commit,errors=panic wait,check,formattable
 /dev/block/platform/sprd-sdhci.3/by-name/efs      /efs         ext4 nosuid,nodev,noatime,noauto_da_alloc,journal_async_commit,errors=panic wait,check
 /dev/block/platform/sprd-sdhci.3/by-name/prodnv   /productinfo ext4 nosuid,nodev,noatime,noauto_da_alloc,journal_async_commit,errors=panic wait,check,nofail

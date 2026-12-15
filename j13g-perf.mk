@@ -28,13 +28,10 @@ DEVICE_PACKAGE_OVERLAYS += device/samsung/j13g/overlay-perf
 
 # ---- Memory --------------------------------------------------------------
 
-# lmkd: Linux 3.10 has no PSI. lmkd programs the in-kernel lowmemorykiller
-# minfree tables. (go_defaults_*.prop already set kill_heaviest_task,
-# madvise-random and the 10-day dexopt downgrade; Android 12 rejects a
-# second assignment of the same property in build.prop.)
-PRODUCT_PROPERTY_OVERRIDES += \
-	ro.lmk.use_psi=false \
-	ro.lmk.use_minfree_levels=true
+# lmkd: the kernel has PSI (backported) and no in-kernel lowmemorykiller,
+# so lmkd runs in its default userspace PSI mode with the Android Go
+# thresholds from go_defaults_*.prop (Android 12 rejects a second
+# assignment of the same property in build.prop, so none are set here).
 
 # A bounded JIT code cache (the kernel now has memfd_create()).
 PRODUCT_PROPERTY_OVERRIDES += \
