@@ -46,3 +46,8 @@ PRODUCT_PROPERTY_OVERRIDES += \
 	dalvik.vm.boot-dex2oat-threads=4 \
 	dalvik.vm.dex2oat-threads=2 \
 	dalvik.vm.bg-dex2oat-threads=1
+
+# No StrictMode red screen flashes on eng builds (on by default there; on this
+# SoC nearly every app trips it and the extra drawing costs frames).
+PRODUCT_PROPERTY_OVERRIDES += \
+	persist.sys.strictmode.visual=false
