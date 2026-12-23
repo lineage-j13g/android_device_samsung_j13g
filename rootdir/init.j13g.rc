@@ -23,6 +23,12 @@ on early-boot
     exec -- /system/bin/mknod -m 666 /dev/rpipe/ril.vt.1 p
 
 on boot
+    # PowerManagerService sends short pulses on user input.
+    chown system system /sys/devices/system/cpu/cpufreq/interactive/boostpulse
+    write /sys/devices/system/cpu/cpufreq/interactive/go_hispeed_load 85
+    write /sys/devices/system/cpu/cpufreq/interactive/min_sample_time 40000
+    write /sys/devices/system/cpu/cpufreq/interactive/boostpulse_duration 120000
+
     # bluetooth
     # UART0 device
     chmod 660 /dev/ttyS0

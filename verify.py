@@ -27,6 +27,12 @@ for symbol in ["MACH_J13G=y", "NR_CPUS=2", "MALI_VER_R4P1=y", "ZRAM=y", "FUSE_FS
 
 common = top / "device/samsung/scx35-common"
 check("j13g" in (common / "Android.mk").read_text(), "Run apply-patches.sh")
+power = (common / "power/power_scx35.c").read_text()
+check("boostpulse_open(samsung_pwr);" in power and
+      'CPUFREQ_SYSFS_PATH "interactive/boostpulse"' in power and
+      "-DJ13G_INTERACTION_BOOST" in (common / "power/Android.mk").read_text() and
+      "chown system system /sys/devices/system/cpu/cpufreq/interactive/boostpulse" in
+      (device / "rootdir/init.j13g.rc").read_text(), "Missing J1 interaction boost patch")
 check("BOARD_J13G" in (common / "init/init_sec.cpp").read_text(), "Missing J1 init guard")
 check("ro.telephony.ril.socket_name" in
       (top / "frameworks/opt/telephony/src/java/com/android/internal/telephony/RIL.java").read_text(),

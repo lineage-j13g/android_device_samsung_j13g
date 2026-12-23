@@ -1,0 +1,48 @@
+diff --git a/power/Android.mk b/power/Android.mk
+index 523f73a..0a9733d 100644
+--- a/power/Android.mk
++++ b/power/Android.mk
+@@ -28,6 +28,10 @@ ifneq ($(TARGET_TAP_TO_WAKE_NODE),)
+     LOCAL_CFLAGS := -DTARGET_TAP_TO_WAKE_NODE=\"$(TARGET_TAP_TO_WAKE_NODE)\"
+ endif
+ 
++ifeq ($(TARGET_DEVICE),j13g)
++    LOCAL_CFLAGS += -DJ13G_INTERACTION_BOOST
++endif
++
+ include $(BUILD_SHARED_LIBRARY)
+ 
+ endif
+diff --git a/power/power_scx35.c b/power/power_scx35.c
+index 710adc8..7ef1e73 100644
+--- a/power/power_scx35.c
++++ b/power/power_scx35.c
+@@ -50,7 +50,7 @@
+ /* Interactive governor */
+ #define HISPEED_FREQ_PATH "/hispeed_freq"
+ #define IO_IS_BUSY_PATH   "/io_is_busy"
+-#define BOOSTPULSE_PATH   "/boostpulse"
++#define BOOSTPULSE_PATH   CPUFREQ_SYSFS_PATH "interactive/boostpulse"
+ 
+ struct samsung_power_module {
+ 	struct power_module base;
+@@ -202,7 +202,7 @@ static unsigned int read_panel_brightness() {
+ 
+ static void boostpulse_open(struct samsung_power_module *samsung_pwr)
+ {
+-    samsung_pwr->boostpulse_fd = open(BOOSTPULSE_PATH, O_WRONLY);
++    samsung_pwr->boostpulse_fd = open(BOOSTPULSE_PATH, O_WRONLY | O_CLOEXEC);
+     if (samsung_pwr->boostpulse_fd < 0) {
+         ALOGE("Error opening %s: %s\n", BOOSTPULSE_PATH, strerror(errno));
+     }
+@@ -373,6 +373,10 @@ static void samsung_power_init(struct power_module *module) {
+ 
+ 	get_scaling_governor();
+ 	get_cpu_interactive_paths();
++#ifdef J13G_INTERACTION_BOOST
++	if (strcmp(governor, "interactive") == 0 && samsung_pwr->boostpulse_fd < 0)
++		boostpulse_open(samsung_pwr);
++#endif
+ 	init_cpufreqs(samsung_pwr);
+ 	init_touch_input_power_path(samsung_pwr);
+ }

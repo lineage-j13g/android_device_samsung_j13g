@@ -4,8 +4,10 @@ set -euo pipefail
 device=$(cd "$(dirname "$0")" && pwd -P)
 cd "$device/../../.."
 repos=(device/samsung/scx30g-common device/samsung/scx35-common
+       device/samsung/scx35-common
        kernel/samsung/j13g kernel/samsung/j13g hardware/sprd frameworks/opt/telephony)
 patches=("$device/patches/scx30g-common.patch" "$device/patches/scx35-common.patch"
+         "$device/patches/scx35-power.patch"
          "$device/patches/kernel.patch"
          "$device/patches/power-supply.patch"
          "$device/patches/sprd-ion.patch"
