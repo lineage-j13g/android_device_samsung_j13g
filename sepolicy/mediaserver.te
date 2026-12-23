@@ -1,0 +1,7 @@
+# TARGET_HAS_LEGACY_CAMERA_HAL1 runs the stock HAL under mediaserver.
+# scx35-common labels /dev/sprd_isp and /dev/sprd_image camera_device.
+allow mediaserver camera_device:chr_file { getattr open read write ioctl };
+
+# Limit direct torch writes to the J1 rear LED.
+type sysfs_j13g_flash, fs_type, sysfs_type;
+allow mediaserver sysfs_j13g_flash:file { getattr open write };

@@ -12,7 +12,7 @@ on late-fs
     swapon_all /fstab.sc8830
 
 on post-fs-data
-    chown cameraserver system /sys/class/camera/rear/rear_flash
+    chown media system /sys/class/camera/rear/rear_flash
     chmod 0660 /sys/class/camera/rear/rear_flash
 
 on early-boot
