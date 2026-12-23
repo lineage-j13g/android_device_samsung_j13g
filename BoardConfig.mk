@@ -57,6 +57,8 @@ BOARD_HAVE_SAMSUNG_WIFI := false
 # Kernel
 TARGET_KERNEL_CONFIG := cyanogenmod_j13g_defconfig
 TARGET_KERNEL_SOURCE := kernel/samsung/j13g
+TARGET_KERNEL_CROSS_COMPILE_PREFIX := arm-eabi-
+KERNEL_TOOLCHAIN := $(shell pwd)/prebuilts/gcc/linux-x86/arm/arm-eabi-4.7/bin
 
 # Resolution
 TARGET_SCREEN_HEIGHT := 800
