@@ -1,0 +1,2 @@
+# Upstream patches contain CRLF context. Preserve it through Git checkouts.
+patches/*.patch -text

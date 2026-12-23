@@ -1,0 +1,15 @@
+diff --git a/vendorsetup.sh b/vendorsetup.sh
+index 3c644cc..1249f1d 100644
+--- a/vendorsetup.sh
++++ b/vendorsetup.sh
+@@ -1,5 +1,10 @@
+ #!/bin/sh
+ 
++# j13g applies the RIL patch explicitly before sourcing envsetup.
++if [ -f device/samsung/j13g/apply-patches.sh ]; then
++    return 0
++fi
++
+ # vendorsetup.sh is sourced by build/envsetup.sh in root of android build tree. Hope that nobody can correctly source it not from root of android tree.
+ build_root=$(pwd)
+ echo "======================= Applying patches: enum ======================="

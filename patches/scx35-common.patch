@@ -1,0 +1,169 @@
+diff --git a/Android.mk b/Android.mk
+index dd08aa5..490ce39 100644
+--- a/Android.mk
++++ b/Android.mk
+@@ -16,6 +16,6 @@
+ 
+ LOCAL_PATH := $(call my-dir)
+ 
+-ifneq ($(filter grandprimeve3g coreprimeve3g core33g,$(TARGET_DEVICE)),)
++ifneq ($(filter grandprimeve3g coreprimeve3g core33g j13g,$(TARGET_DEVICE)),)
+ include $(call all-subdir-makefiles,$(LOCAL_PATH))
+ endif
+diff --git a/common.mk b/common.mk
+index c714fc5..b6efb1f 100644
+--- a/common.mk
++++ b/common.mk
+@@ -164,6 +164,12 @@ PERMISSIONS_XML_FILES := \
+ 	frameworks/native/data/etc/android.software.midi.xml \
+ 	packages/wallpapers/LivePicker/android.software.live_wallpaper.xml
+ 
++ifeq ($(TARGET_PRODUCT),lineage_j13g)
++# fstab sets up zram, the vendor provides macloader and librilutils and the J1 has no ALS.
++PRODUCT_PACKAGES := $(filter-out init.board.rc swap.rc chown_service.rc set_mac.rc modem_control.rc macloader librilutils libgpspc libefuse,$(PRODUCT_PACKAGES))
++PERMISSIONS_XML_FILES := $(filter-out %/android.hardware.sensor.light.xml,$(PERMISSIONS_XML_FILES))
++endif
++
+ PRODUCT_COPY_FILES += \
+ 	$(foreach f,$(PERMISSIONS_XML_FILES),$(f):system/etc/permissions/$(notdir $(f)))
+ 
+@@ -177,11 +183,13 @@ PRODUCT_PROPERTY_OVERRIDES += \
+ $(call inherit-product, frameworks/native/build/phone-hdpi-512-dalvik-heap.mk)
+ 
+ # For userdebug builds
++ifneq ($(TARGET_PRODUCT),lineage_j13g)
+ ADDITIONAL_DEFAULT_PROPERTIES += \
+ 	ro.secure=0 \
+ 	ro.adb.secure=0 \
+ 	ro.debuggable=1 \
+ 	persist.sys.root_access=1 \
+ 	persist.service.adb.enable=1
++endif
+ 
+ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
+diff --git a/init/Android.mk b/init/Android.mk
+index 820957b..5306921 100644
+--- a/init/Android.mk
++++ b/init/Android.mk
+@@ -7,6 +7,9 @@ include $(CLEAR_VARS)
+ LOCAL_MODULE_TAGS := optional
+ LOCAL_C_INCLUDES := system/core/init
+ LOCAL_CFLAGS := -Wall -DANDROID_TARGET=\"$(TARGET_BOARD_PLATFORM)\"
++ifeq ($(TARGET_DEVICE),j13g)
++LOCAL_CFLAGS += -DBOARD_J13G
++endif
+ LOCAL_SRC_FILES := init_sec.cpp
+ LOCAL_MODULE := libinit_sec
+ include $(BUILD_STATIC_LIBRARY)
+diff --git a/init/init_sec.cpp b/init/init_sec.cpp
+index 5177140..2cd54c9 100644
+--- a/init/init_sec.cpp
++++ b/init/init_sec.cpp
+@@ -68,6 +68,10 @@ device_variant find_device_variant() {
+ void vendor_load_properties()
+ {
+ 
++#ifdef BOARD_J13G
++        property_set("ro.product.model", "SM-J100H");
++        property_set("ro.product.device", "j13g");
++#else
+ 	device_variant variant = find_device_variant();
+ 
+ 	switch (variant) {
+@@ -100,6 +104,7 @@ void vendor_load_properties()
+ 			break;
+ 	}
+ 
++#endif
+ 	/*
+ 	 * Now is the fun part: Single SIM variant
+ 	 */
+diff --git a/rootdir/init.wifi.rc b/rootdir/init.wifi.rc
+index 1e07835..36437bb 100644
+--- a/rootdir/init.wifi.rc
++++ b/rootdir/init.wifi.rc
+@@ -1,9 +1,7 @@
+ # Wi-Fi init file
+ 
+-    #Create directory for hostapd
+-    mkdir /data/hostapd 0770 system wifi
+-
+ on post-fs-data
++    mkdir /data/hostapd 0770 system wifi
+     # give system access to wpa_supplicant.conf for backup and restore
+     mkdir /data/misc/wifi 0770 wifi system
+     chmod 0660 /data/misc/wifi/wpa_supplicant.conf
+diff --git a/sepolicy/audioserver.te b/sepolicy/audioserver.te
+index 16fa371..3c14a56 100644
+--- a/sepolicy/audioserver.te
++++ b/sepolicy/audioserver.te
+@@ -1,6 +1,6 @@
+-set_prop(audioserver, media_prop)
+-allow audioserver proc_pin_switch:file { read write open };
+-allow audioserver proc_pin_switch:dir search;
+-allow audioserver radio_device:chr_file { read write open };
+-allow audioserver rild:unix_stream_socket connectto;
++set_prop(audioserver, media_prop)
++allow audioserver proc_pin_switch:file { read write open };
++allow audioserver proc_pin_switch:dir search;
++allow audioserver radio_device:chr_file { read write open };
++allow audioserver rild:unix_stream_socket connectto;
+ allow audioserver system_file:file execmod;
+\ No newline at end of file
+diff --git a/sepolicy/file_contexts b/sepolicy/file_contexts
+index 671da21..9706660 100644
+--- a/sepolicy/file_contexts
++++ b/sepolicy/file_contexts
+@@ -40,6 +40,7 @@
+ /data/misc/radio(/.*)?       u:object_r:radio_data_file:s0
+ 
+ # Block labeling
++ifdef(`j13g_by_name', `', `
+ /dev/block/mmcblk0p1         u:object_r:radio_block_device:s0
+ /dev/block/mmcblk0p2         u:object_r:radio_block_device:s0
+ /dev/block/mmcblk0p3         u:object_r:radio_block_device:s0
+@@ -52,6 +53,7 @@
+ /dev/block/mmcblk0p18        u:object_r:system_block_device:s0
+ /dev/block/mmcblk0p20        u:object_r:userdata_block_device:s0
+ 
++')
+ /dev/block/zram[0-9]+        u:object_r:swap_block_device:s0
+ 
+ # EFS
+diff --git a/sepolicy/mediacodec.te b/sepolicy/mediacodec.te
+index a9edb7d..22bc0b4 100644
+--- a/sepolicy/mediacodec.te
++++ b/sepolicy/mediacodec.te
+@@ -1,3 +1,3 @@
+-set_prop(mediacodec, media_prop)
+-allow mediacodec audio_device:chr_file { read write open ioctl };
++set_prop(mediacodec, media_prop)
++allow mediacodec audio_device:chr_file { read write open ioctl };
+ allow mediacodec system_file:file execmod;
+\ No newline at end of file
+diff --git a/sepolicy/modemd.te b/sepolicy/modemd.te
+index fccc71d..d74cefa 100644
+--- a/sepolicy/modemd.te
++++ b/sepolicy/modemd.te
+@@ -1,5 +1,5 @@
+-allow rild servicemanager:dir search;
+-allow rild servicemanager:file { read open };
+-allow rild system_app:dir search;
+-allow rild system_app:file { read open };
+-allow rild prod_file:dir search;
++allow rild servicemanager:dir search;
++allow rild servicemanager:file { read open };
++allow rild system_app:dir search;
++allow rild system_app:file { read open };
++allow rild prod_file:dir search;
+diff --git a/sepolicy/toolbox.te b/sepolicy/toolbox.te
+index cdacf87..428d813 100644
+--- a/sepolicy/toolbox.te
++++ b/sepolicy/toolbox.te
+@@ -1,3 +1,3 @@
+-allow toolbox media_device:dir { write add_name };
+-allow toolbox media_device:fifo_file create;
+-allow toolbox toolbox:capability dac_override;
++allow toolbox media_device:dir { write add_name };
++allow toolbox media_device:fifo_file create;
++allow toolbox toolbox:capability dac_override;

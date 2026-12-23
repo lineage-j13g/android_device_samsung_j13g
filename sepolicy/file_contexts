@@ -1,0 +1,10 @@
+/dev/block/platform/sprd-sdhci\.3/by-name/system                        u:object_r:system_block_device:s0
+/dev/block/platform/sprd-sdhci\.3/by-name/userdata                      u:object_r:userdata_block_device:s0
+/dev/block/platform/sprd-sdhci\.3/by-name/CSC                           u:object_r:cache_block_device:s0
+/dev/block/platform/sprd-sdhci\.3/by-name/KERNEL                        u:object_r:boot_block_device:s0
+/dev/block/platform/sprd-sdhci\.3/by-name/RECOVERY                      u:object_r:recovery_block_device:s0
+/dev/block/platform/sprd-sdhci\.3/by-name/efs                           u:object_r:efs_block_device:s0
+/dev/block/platform/sprd-sdhci\.3/by-name/prodnv                        u:object_r:prod_block_device:s0
+/dev/block/platform/sprd-sdhci\.3/by-name/(MODEM|WDSP)                  u:object_r:radio_block_device:s0
+/dev/block/platform/sprd-sdhci\.3/by-name/w(fix|runtime)nv[12]          u:object_r:radio_block_device:s0
+/sys/devices/f5122000\.fb/graphics/fb0/dynamic_pclk                     u:object_r:sysfs_dynamic_pclk:s0

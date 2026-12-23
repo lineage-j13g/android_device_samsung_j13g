@@ -1,0 +1,12 @@
+<manifest>
+    <project path="external/stlport" name="LineageOS/android_external_stlport" remote="github" revision="cm-14.1" />
+    <project path="packages/apps/SamsungServiceMode" name="LineageOS/android_packages_apps_SamsungServiceMode" remote="github" revision="cm-14.1" />
+    <project path="hardware/samsung" name="LineageOS/android_hardware_samsung" remote="github" revision="cm-14.1" />
+    <project path="device/samsung/sprd-common" name="remilia15/android_device_samsung_sprd-common" remote="github" revision="5b229ec7ad4c01ccb5a52e54c455f50b3fedbfb1" upstream="refs/heads/cm-14.1" />
+    <project path="device/samsung/scx30g-common" name="remilia15/android_device_samsung_scx30g-common" remote="github" revision="873bb8f1eb8f2b78da7940699c0f5da474094bca" upstream="refs/heads/cm-14.1" />
+    <project path="device/samsung/scx35-common" name="remilia15/android_device_samsung_scx35-common" remote="github" revision="fd1cb4a06711ae25ed7e45eed63b287f25cecadb" upstream="refs/heads/cm-14.1" />
+    <project path="hardware/sprd" name="GalaxyGrandPrime/android_hardware_sprd" remote="github" revision="c725bf4f3f0bdf43908364967261a3c47f6f3970" upstream="refs/heads/cm-14.1" />
+    <project path="kernel/samsung/j13g" name="NotNoelChannel/android_kernel_samsung_j13g" remote="github" revision="25110d08429f39ef9eb493a43a73e86e4f572e65" upstream="refs/heads/cm-14.1" />
+    <project path="vendor/samsung/j13g" name="unlegacy-devices/android_vendor_samsung_j13g" remote="github" revision="35eb983e41c2de52d1d586c791f27b2cf14931fe" upstream="refs/heads/cm-14.1" />
+    <project path="vendor/samsung/scx30g-common" name="remilia15/android_vendor_samsung_scx30g-common" remote="github" revision="dee19ab9fc720522c7a872faa53e233aac0f35ee" upstream="refs/heads/cm-14.1" />
+</manifest>
