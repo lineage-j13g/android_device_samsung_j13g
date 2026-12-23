@@ -21,7 +21,7 @@ board = (device / "BoardConfig.mk").read_text()
 kernel = top / "kernel/samsung/j13g"
 config = re.search(r"^TARGET_KERNEL_CONFIG := (\S+)", board, re.M).group(1)
 defconfig = (kernel / "arch/arm/configs" / config).read_text()
-for symbol in ["MACH_J13G=y", "NR_CPUS=2", "MALI_VER_R4P1=y", "ZRAM=y",
+for symbol in ["MACH_J13G=y", "NR_CPUS=2", "MALI_VER_R4P1=y", "ZRAM=y", "FUSE_FS=y",
                "BCM4343=y", "TOUCHSCREEN_BT432_TS=y"]:
     check("CONFIG_" + symbol in defconfig.splitlines(), "Check " + symbol)
 
@@ -33,6 +33,12 @@ check("ro.telephony.ril.socket_name" in
       "Missing RIL patch")
 check("choice" not in (kernel / "drivers/gpu/mali400/Kconfig").read_text().splitlines(),
       "Missing Mali patch")
+
+ion = (top / "hardware/sprd/libion_sprd/scx15/Android.mk").read_text()
+check("ln -sf $(LOCAL_MODULE).so $(TARGET_OUT_SHARED_LIBRARIES)/libion.so" in ion,
+      "Missing SPRD ION install fix")
+check("ARRAY_SIZE(type_text)" in (kernel / "drivers/power/power_supply_sysfs.c").read_text(),
+      "Missing power supply mapping fix")
 
 destinations = set()
 for name in ["j13g", "scx30g-common"]:
@@ -47,6 +53,7 @@ for path in re.findall(r'"(/system/[^"]+)"', board):
     check(path[1:] in destinations, "Missing Wi-Fi file " + path)
 
 product = (device / "j13g.mk").read_text()
+check("ro.sys.sdcardfs=false" in product, "Expected FUSE emulated storage")
 for path in re.findall(r"\$\(LOCAL_PATH\)/([^\s:]+):system/", product):
     check((device / path).is_file(), "Missing input file " + path)
 for path in re.findall(r"^import /(\S+)", (device / "rootdir/init.sc8830.rc").read_text(), re.M):

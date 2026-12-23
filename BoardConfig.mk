@@ -69,6 +69,8 @@ TARGET_OTA_ASSERT_DEVICE := SM-J100H,J100H,j13g,j13gxx,j13gdd
 
 # Gralloc
 TARGET_UPDATED_MALI := true
+# The bundled dither path expects gpu_freq_cur, but this kernel exports gpu_cur_freq.
+USE_SPRD_DITHER := false
 
 # Override the shared quad-core device properties.
 TARGET_SYSTEM_PROP := $(filter-out device/samsung/scx30g-common/system.prop,$(TARGET_SYSTEM_PROP))

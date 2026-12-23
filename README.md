@@ -35,9 +35,35 @@ The expected output directory is `out/target/product/j13g/`. For a quicker
 bring-up build use `mka bootimage recoveryimage` after lunch. The source
 archive contains no firmware, kernel binary or flashable image.
 
+## Testing the storage, camera and charging changes
+
+This revision includes the earlier camera access changes. When updating an
+existing checkout, rerun apply-patches.sh and verify.py. Use a fresh output
+directory or run `mka installclean` after lunch before rebuilding with
+`mka bacon`. Include both boot and system from the new build.
+
+* Legacy Samsung sdcardfs rejects the Android 7.1 mount parameters. Use FUSE.
+  Check `adb shell getprop persist.sys.sdcardfs` for a user override. A value
+  of force_on takes precedence over the new default.
+* The selected hardware/sprd scx15 rule moved libion_sprd.so away after
+  linking gralloc against it. Keep the original and provide libion.so as
+  a relative symlink. Verify both names in the built system/lib directory.
+* Disable the dither path which checks a missing GPU frequency node. Leave
+  HWC enabled. Measure scrolling performance after storage works again.
+* The kernel patch gives the wireless and power-sharing supplies valid
+  type names and checks the type index. It does not force the plugged state
+  or alter charge limits. The missing charging indication needs on-device
+  confirmation.
+
+With the phone connected to USB, open Files, try both cameras and toggle
+the torch. Run `bash device/samsung/j13g/collect-j13g.sh` on the host.
+Keep the cable still for the ten-second power sample. Check the report for
+private information before sharing. The report compares Android battery
+state with the kernel's online and charging signals.
+
 ## Changes to dependencies
 
-Run the patch script **before** sourcing envsetup. It checks all four
+Run the patch script **before** sourcing envsetup. It checks all five
 repositories first, skips applied patches and leaves changes uncommitted.
 Inspect local changes before resyncing these projects.
 
@@ -77,7 +103,7 @@ The newer J1 tree lists 1,090,519,040 and 2,445,279,232. This port uses
 the smaller values. Confirm the encryption footer space separately before
 creating a userdata image. The prodnv and HIDDEN entries are optional.
 
-A full ROM build and physical boot remain unverified. Check recovery mounts,
+A tester reported Android booting and Bluetooth working on the earlier branch. This revision still needs a full ROM build and a hardware test. Check recovery mounts,
 display and touch first. Then test SIM detection, calls and data, audio,
 cameras, Wi-Fi, Bluetooth, GPS, sensors, charging and suspend. Review
 logcat, kernel messages and SELinux denials. Treat the inherited radio and

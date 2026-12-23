@@ -1,0 +1,31 @@
+diff --git a/drivers/power/power_supply_sysfs.c b/drivers/power/power_supply_sysfs.c
+index 15746e03..7beb4da6 100755
+--- a/drivers/power/power_supply_sysfs.c
++++ b/drivers/power/power_supply_sysfs.c
+@@ -45,7 +45,9 @@ static ssize_t power_supply_show_property(struct device *dev,
+ 					  char *buf) {
+ 	static char *type_text[] = {
+ 		"Unknown", "Battery", "UPS", "Mains", "USB",
+-		"USB_DCP", "USB_CDP", "USB_ACA"
++		"USB_DCP", "USB_CDP", "USB_ACA",
++		[POWER_SUPPLY_TYPE_WIRELESS] = "Wireless",
++		[POWER_SUPPLY_TYPE_POWER_SHARING] = "PowerSharing",
+ 	};
+ 	static char *status_text[] = {
+ 		"Unknown", "Charging", "Discharging", "Not charging", "Full"
+@@ -98,9 +100,13 @@ static ssize_t power_supply_show_property(struct device *dev,
+ 		return sprintf(buf, "%s\n", technology_text[value.intval]);
+ 	else if (off == POWER_SUPPLY_PROP_CAPACITY_LEVEL)
+ 		return sprintf(buf, "%s\n", capacity_level_text[value.intval]);
+-	else if (off == POWER_SUPPLY_PROP_TYPE)
++	else if (off == POWER_SUPPLY_PROP_TYPE) {
++		/* Samsung supplies include types beyond the upstream USB range. */
++		if ((unsigned int)value.intval >= ARRAY_SIZE(type_text) ||
++		    !type_text[value.intval])
++			return sprintf(buf, "Unknown\n");
+ 		return sprintf(buf, "%s\n", type_text[value.intval]);
+-	else if (off == POWER_SUPPLY_PROP_SCOPE)
++	} else if (off == POWER_SUPPLY_PROP_SCOPE)
+ 		return sprintf(buf, "%s\n", scope_text[value.intval]);
+ 	else if (off >= POWER_SUPPLY_PROP_MODEL_NAME)
+ 		return sprintf(buf, "%s\n", value.strval);

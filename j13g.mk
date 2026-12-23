@@ -52,6 +52,7 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
 	rild.rc
 
-# sdcardfs
+# The J1 kernel only implements the pre-Nougat sdcardfs mount options.
+# Use the Android 7.1 userspace FUSE daemon for emulated storage.
 PRODUCT_PROPERTY_OVERRIDES += \
-	ro.sys.sdcardfs=true
+	ro.sys.sdcardfs=false
