@@ -36,7 +36,8 @@ Still valid from the kernel project: no changes to regular kernel files outside 
 | D4 | `TARGET_USES_64_BIT_BINDER := true` | Kernel 4.19 has nothing else |
 | D5 | Same kernel branch for ROM and TWRP (`android-4.19`), Android's options in an extra file `sprd_android.config` | One kernel to maintain, TWRP is not disturbed |
 | D6 | Kernel built inside the ROM build with Android's own GCC 4.9 | Checked: builds and boots, see 16 |
-| D7 | Mesa 21.x with its last `Android.mk` files | The newest Mesa that Android 9's build system can take. See 06 |
+| D7 | Mesa 21.1.8 | Checked: the last version with `Android.mk` files for Lima; 21.2 removed them. See 06 |
+| D11 | Our own newer copies of `libdrm` and `drm_hwcomposer` in `sc7727s-common`, in place of AOSP's | AOSP 9's are too old for this Mesa and this gralloc (F22, F23) |
 | D8 | `userdebug` builds only | Permissive (O10) is impossible in a `user` build: init ignores the setting there |
 | D9 | Only the hardware video libraries. Sound formats are decoded by Android | The closed AAC and MP3 libraries bring nothing but text relocations |
 | D10 | Go settings for low memory, although the app set is the normal one (O15) | 459 MB are usable. Without them, apps would be closed constantly |

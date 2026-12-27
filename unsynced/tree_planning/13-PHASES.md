@@ -13,7 +13,8 @@ P0 prepare -> P1 kernel options -> P3 first boot -> P4 picture -> P5 basics -+->
 
 * Phone B: read the partition sizes; back up `efs` and `prodnv` again (they stay with you).
 * NAS: space, distrobox, `repo sync` with our manifest (16).
-* Access for me: `android.googlesource.com` and `gitlab.freedesktop.org`. Then the open points about AOSP's `libdrm`, `drm_hwcomposer` and Mesa can be settled.
+* Access for me to Google's and Mesa's sources: **done** (2026-12-27).
+* The two new repositories: **done**, with their first files.
 * Skeleton of the four trees.
 
 **Done when:** `lunch lineage_j13g-userdebug` runs without an error and `mka nothing` ends well.

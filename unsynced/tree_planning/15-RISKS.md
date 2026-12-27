@@ -5,7 +5,7 @@
 | # | Risk | Chance | Plan if it happens |
 |---|---|---|---|
 | R1 | The KMS driver takes much longer than hoped | medium | Android boots without a picture meanwhile (P3); the framebuffer path (F13) stays as an emergency exit |
-| R2 | Mesa 21 does not build under Android 9 | medium | Mesa 20.1 (android-x86, Pie) with Lima's later fixes |
+| R2 | Mesa 21.1.8 does not build under Android 9 | medium | Mesa 20.1 (android-x86, Pie) with Lima's later fixes |
 | R3 | Lima draws parts of Android's interface wrongly | medium | Test pictures, compare with the software renderer, fix in our fork |
 | R4 | Not enough memory: 459 MB, minus contiguous memory, with the normal app set | **high** | Limits in 11, then fewer apps. I expect we will have to talk about O15 again |
 | R5 | Hotspot does not work with `brcmfmac` | medium | Three trials in 09, long before the ROM |
@@ -19,7 +19,7 @@
 
 | # | Question | Settled in |
 |---|---|---|
-| Q1 | Version and features of AOSP 9's `libdrm`, `drm_hwcomposer`, Mesa (not reachable from my workspace so far) | P0 |
+| Q1 | ~~Versions of AOSP 9's `libdrm`, `drm_hwcomposer`, Mesa~~ Settled: all three are too old, we bring our own (F22 to F24). New question: does anything else in Android 9 break with a newer `libdrm`? | P4 |
 | Q2 | Can today's Wi-Fi firmware do a hotspot? | H |
 | Q3 | Is the display's layer order free, and can the IMG layer scale? | P2 |
 | Q4 | Can Lima use NV12 pictures as textures? | P4 |
@@ -46,6 +46,4 @@ If one of these fails, you get the options and decide.
 
 ## Things I need from you
 
-1. Allow the two sites in Claude's settings: at the last check they were still blocked for my workspace.
-2. For trial H: 10 minutes with Alpine on phone B. I will prepare a script.
-3. The two new repositories on GitHub, created empty: my session is not allowed to create any.
+1. For trial H: 10 minutes with Alpine on phone B. I will prepare a script.

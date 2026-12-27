@@ -8,13 +8,13 @@ All under `github.com/lineage-j13g`. You have approved the two new ones (O20). P
 |---|---|---|---|
 | `device/samsung/j13g` | `android_device_samsung_j13g` | `lineage-16.0-4.19` (new, no history from the old tree) | This phone only |
 | `hardware/sprd/sc7727s-common` | `android_hardware_sprd_sc7727s-common` (**new**) | `lineage-16.0-4.19` | Everything other SC7727S phones could use: HALs, common board settings, init |
-| `hardware/sprd/sc7727s-common/mesa3d` | `android_external_mesa3d` (**new**, fork) | `lineage-16.0-4.19` | Mesa with Lima |
+| `hardware/sprd/sc7727s-common/mesa3d` | `android_external_mesa3d` (**new**, fork) | `lineage-16.0-4.19` | Mesa 21.1.8 with Lima, full history |
 | `vendor/samsung/j13g` | `android_vendor_samsung_j13g` | `lineage-16.0-4.19` (new) | Firmware and the five video libraries |
 | `kernel/samsung/j13g` | `android_kernel_samsung_j13g` | `android-4.19` | Kernel, shared with TWRP |
 
 **Not synced:** `android_hardware_sprd`, `android_device_samsung_scx35-common`. If one of our files includes something from there, that is a mistake.
 
-Mesa gets its own repository because it is large. The small imports (`drm_hwcomposer`, `gbm_gralloc`) are folders in the common repository, each with a `SOURCE` file: origin, commit, our changes.
+Mesa gets its own repository because it is large. The small imports (`libdrm`, `drm_hwcomposer`, `gbm_gralloc`) are folders in the common repository, each with a `SOURCE` file: origin, commit, our changes.
 
 ## What goes where
 
@@ -62,7 +62,8 @@ sensors/                  sensors.sc8830 (IIO)
 macaddr/                  sets this phone's Wi-Fi and Bluetooth addresses
 omx/                      libstagefrighthw and the hardware video components
 gbm_gralloc/              import plus video formats
-drm_hwcomposer/           import, only if AOSP's own does not do
+drm_hwcomposer/           import from android-x86's Pie branch
+libdrm/                   import, 2.4.97 or newer
 sepolicy/                 labels and rules for our own services
 tests/                    small programs for the phone checks
 ```
@@ -90,10 +91,12 @@ proprietary/vendor/lib/                             libomx_*_hw_sprd.so
   <project path="kernel/samsung/j13g"                 name="android_kernel_samsung_j13g"             remote="j13g" revision="android-4.19" clone-depth="1" />
   <!-- same module names as ours -->
   <remove-project name="platform/external/mesa3d" />
+  <remove-project name="platform/external/drm_hwcomposer" />
+  <remove-project name="platform/external/libdrm" />
 </manifest>
 ```
 
-`drm_hwcomposer` is only removed in the same way if we need our own copy. Leaving a project out in the manifest is not a patch to AOSP.
+These two `remove-project` lines come in together with our copies, not earlier. Leaving a project out in the manifest is not a patch to AOSP.
 
 ## Rules for the trees
 

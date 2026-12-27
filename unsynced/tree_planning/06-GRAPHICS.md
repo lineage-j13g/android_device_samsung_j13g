@@ -12,18 +12,19 @@ SurfaceFlinger -- HWC2 --> hwcomposer.drm --> /dev/dri/card0 (sprd-drm, K1) --> 
 
 | Part | Choice | Second choice |
 |---|---|---|
-| OpenGL | Mesa 21.x, driver `lima` with `kmsro` | Mesa 20.1 from android-x86's Pie branch |
+| OpenGL | Mesa 21.1.8, driver `lima` with `kmsro` | Mesa 20.1 from android-x86's Pie branch |
 | Buffers | `gbm_gralloc` (gralloc 0) | `minigbm` with a small backend for our driver |
-| Composer | AOSP 9's own `external/drm_hwcomposer` | android-x86's Pie branch, as a folder in `sc7727s-common` |
+| Composer | `drm_hwcomposer` from android-x86's Pie branch, as a folder in `sc7727s-common` | a small composer of our own for two layers |
+| `libdrm` | our own copy, 2.4.97 or newer | - |
 | HIDL | stock `allocator@2.0`, `mapper@2.0`, `composer@2.1` services | - |
 | Vulkan | none; the GPU cannot do it | - |
 
-## Why Mesa 21
+## Why Mesa 21.1.8
 
-* Android 9 comes with an older Mesa that has no Lima (expected; the source could not be reached yet).
-* Android 9 builds with `Android.mk` files. Mesa has them up to the 21 series; a 21.1 copy was checked and still has them for `lima` and `kmsro`. Later versions need Meson, which would mean a second build system on the NAS.
+* Android 9 comes with Mesa 17.0.4, which has no Lima (checked).
+* Android 9 builds with `Android.mk` files. Mesa has them up to 21.1.8, also for `lima` and `kmsro` (checked); in 21.2.6 they are gone. Later versions need Meson, which would mean a second build system on the NAS.
 * android-x86's Pie branch is a development state from October 2019, when Lima was young. The phone's correct pictures were made with Mesa 22.3.
-* To be tried first in P4: does 21.x compile with Android 9's compiler and headers? If not: 20.1 with Lima's later fixes carried over.
+* To be tried first in P4: does 21.1.8 compile with Android 9's compiler and headers? If not: 20.1 with Lima's later fixes carried over.
 
 ## Our change to Mesa
 
