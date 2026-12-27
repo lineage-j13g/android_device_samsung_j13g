@@ -31,3 +31,16 @@ PRODUCT_COPY_FILES += \
 # camera, a compass and location.
 PRODUCT_COPY_FILES += \
     device/samsung/j13g/configs/permissions/j13g_core_hardware.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/j13g_core_hardware.xml
+
+# How the sound chip is wired
+PRODUCT_COPY_FILES += \
+    device/samsung/j13g/configs/audio/mixer_paths.xml:$(TARGET_COPY_OUT_VENDOR)/etc/mixer_paths.xml
+
+# Accelerometer (K2HH) and proximity (CM36672P)
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.sensor.accelerometer.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.accelerometer.xml \
+    frameworks/native/data/etc/android.hardware.sensor.proximity.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.proximity.xml
+
+# Android has no camera here yet, so its camera app would only show an error
+PRODUCT_PACKAGES += \
+    j13g_without_camera

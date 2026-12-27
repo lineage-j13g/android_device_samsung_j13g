@@ -2,7 +2,7 @@
 
 LineageOS 16.0 (Android 9) for the Samsung Galaxy J1 3G, SM-J100H, on Linux 4.19. Written new, not based on the old 3.10 trees. No patches to AOSP.
 
-**Status: first build.** The goal is that Android starts and answers ADB. There is no picture, sound or network yet, and it has not run on a phone.
+**Status: complete enough for a first start.** @TEST@
 
 **Calls do not work, emergency calls included.** Neither do the camera and GPS.
 
@@ -12,7 +12,11 @@ LineageOS 16.0 (Android 9) for the Samsung Galaxy J1 3G, SM-J100H, on Linux 4.19
 |---|---|---|
 | `device/samsung/j13g` | `android_device_samsung_j13g` | `lineage-16.0-4.19` |
 | `hardware/sprd/sc7727s-common` | `android_hardware_sprd_sc7727s-common` | `lineage-16.0-4.19` |
+| `hardware/sprd/sc7727s-common/mesa3d` | `android_external_mesa3d` | `lineage-16.0-4.19` |
+| `vendor/samsung/j13g` | `android_vendor_samsung_j13g` | `lineage-16.0-4.19` |
 | `kernel/samsung/j13g` | `android_kernel_samsung_j13g` | `android-4.19` |
+
+`j13g.xml` also removes Android 9's own `libdrm`, `drm_hwcomposer` and `mesa3d`, which are too old for this GPU driver.
 
 The old `hardware/sprd` and `device/samsung/scx35-common` must not be there: their modules have the same names.
 
@@ -27,7 +31,7 @@ mka bacon
 
 The two exports are for test builds only: ADB without asking, and logs in `/data/bootlog`.
 
-The computer needs `bison`, `flex`, `bc`, `libssl-dev`, `xz-utils` and Python 2, besides what LineageOS 16.0 asks for.
+The computer needs `bison`, `flex`, `bc`, `libssl-dev`, `xz-utils`, `python3-mako` and Python 2, besides what LineageOS 16.0 asks for.
 
 ## Recovery
 

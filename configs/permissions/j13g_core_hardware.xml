@@ -5,7 +5,7 @@
     SPDX-License-Identifier: Apache-2.0
 
     What the SM-J100H has and Android can use today.  Wi-Fi, Bluetooth and
-    the sensors get their lines together with their HALs.  Telephony is
+    the sensors have files of their own.  Telephony is
     declared because the system is to look like a phone: calls, emergency
     calls included, do NOT work.
 -->
