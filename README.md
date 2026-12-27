@@ -2,7 +2,7 @@
 
 LineageOS 16.0 (Android 9) for the Samsung Galaxy J1 3G, SM-J100H, on Linux 4.19. Written new, not based on the old 3.10 trees. No patches to AOSP.
 
-**Status: complete enough for a first start.** @TEST@
+**Status: complete enough for a first start.** The native half of Android 9 (everything but Java) was built from these trees with LineageOS's own build system and run in an emulator of the phone: init, storage, USB, firewall and traffic counters, SurfaceFlinger on Mesa, video layers, sound on speaker and headphones, recording, sensors, backlight and vibrator work there. **No Android has run on a phone yet.** Not tested before that: what the GPU draws, decoded video pictures, Wi-Fi and Bluetooth.
 
 **Calls do not work, emergency calls included.** Neither do the camera and GPS.
 
