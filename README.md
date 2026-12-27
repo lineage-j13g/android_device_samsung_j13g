@@ -31,7 +31,7 @@ mka bacon
 
 The two exports are for test builds only: ADB without asking, and logs in `/data/bootlog`.
 
-The computer needs `bison`, `flex`, `bc`, `libssl-dev`, `xz-utils`, `python3-mako` and Python 2, besides what LineageOS 16.0 asks for.
+The computer needs `bison`, `flex`, `bc`, `libssl-dev`, `xz-utils`, Python 3 and Python 2, besides what LineageOS 16.0 asks for.
 
 ## Recovery
 
