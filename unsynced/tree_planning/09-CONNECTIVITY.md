@@ -27,7 +27,7 @@ At the same time as Wi-Fi: Android 9 switches Wi-Fi off for the hotspot, so usin
 
 ## USB
 
-* Controller `20200000.usb`, configfs. Settings in our `init.sc7727s.usb.rc` with `sys.usb.configfs=2`, so that Android's stock rules (which expect `mtp.gs0`) stay out of the way (F18).
+* Controller `20200000.usb`, configfs. Settings in our `init.sc8830.usb.rc` with `sys.usb.configfs=2`, so that Android's stock rules (which expect `mtp.gs0`) stay out of the way (F18).
 * Modes: charging only, MTP, PTP, tethering, each with and without ADB; accessory.
 * ADB and MTP over FunctionFS.
 * The serial number shown to the computer comes from Android's property, as usual.

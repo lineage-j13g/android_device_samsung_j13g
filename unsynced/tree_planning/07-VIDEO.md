@@ -46,4 +46,4 @@ Plan: `hardware/sprd/sc7727s-common/omx`, new and small, with the old code as do
 
 ## Security, said plainly
 
-The libraries program the hardware directly, and the codec can reach all of the phone's memory. A manipulated video could therefore do more damage than on other phones, and with SELinux permissive (O10) there is no second barrier. That was so on the original firmware too. A build switch `TARGET_SC7727S_VIDEO_BLOBS := false` turns all of it off.
+The libraries program the hardware directly, and the codec can reach all of the phone's memory. A manipulated video could therefore do more damage than on other phones, and with SELinux permissive (O10) there is no second barrier. That was so on the original firmware too. A build switch `TARGET_SC8830_VIDEO_BLOBS := false` turns all of it off.

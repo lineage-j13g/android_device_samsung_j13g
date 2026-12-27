@@ -22,6 +22,8 @@
 | O16 | Encryption | Off and not offered |
 | O17 | Test phone | Phone B only, phone A later |
 | O18 | This plan | Zip for the NAS, and on GitHub |
+| O19 | Platform and hardware name | **`sc8830` is kept** (`TARGET_BOARD_PLATFORM`, `ro.hardware`, `init.sc8830.rc`, `lights.sc8830.so` and so on). Only the folder and repository are called `sc7727s-common`. The same name as in TWRP and the old ROM |
+| O20 | New repositories | `android_hardware_sprd_sc7727s-common` and `android_external_mesa3d` may be created |
 
 Still valid from the kernel project: no changes to regular kernel files outside drivers unless unavoidable; SoC code is named SPRD, never after the phone; every part is tested before it counts as done; GitHub is pushed only when you ask.
 
@@ -29,7 +31,6 @@ Still valid from the kernel project: no changes to regular kernel files outside 
 
 | # | Decision | Why |
 |---|---|---|
-| D1 | Platform and hardware name `sc7727s`, not `sc8830` | HALs load by this name (`lights.sc7727s.so`). A new name keeps old files from being picked up by accident |
 | D2 | No separate vendor partition, no full Treble. Vendor files in `/system/vendor` | The phone has none, and system has 1040 MiB in all |
 | D3 | `PRODUCT_SHIPPING_API_LEVEL` stays unset | If it said 19, Android would switch its network counting (eBPF) off, and this kernel has no other. See 03 |
 | D4 | `TARGET_USES_64_BIT_BINDER := true` | Kernel 4.19 has nothing else |

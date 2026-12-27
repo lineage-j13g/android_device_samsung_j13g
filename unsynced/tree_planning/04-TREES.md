@@ -2,7 +2,7 @@
 
 ## Repositories
 
-All under `github.com/lineage-j13g`. None of the new ones exists yet; I create or push them only when you say so.
+All under `github.com/lineage-j13g`. You have approved the two new ones (O20). Pushing happens only when you say so.
 
 | Path in the source | Repository | Branch | Content |
 |---|---|---|---|
@@ -41,7 +41,7 @@ configs/
 idc/ keylayout/           sec_touchscreen, sci-keypad, GPIO keys, headset buttons
 overlay/                  screen, brightness steps, no "mobile" network, no camera
 rootdir/etc/
-  fstab.sc7727s
+  fstab.sc8830
   init.j13g.rc
 README.md
 ```
@@ -49,16 +49,16 @@ README.md
 ## `hardware/sprd/sc7727s-common`
 
 ```
-Android.mk / Android.bp   only active for TARGET_BOARD_PLATFORM sc7727s
+Android.mk / Android.bp   only active for TARGET_BOARD_PLATFORM sc8830
 BoardConfigCommon.mk      CPU, binder, Mesa, boot image, kernel, SELinux
 common.mk                 HALs, features, low-memory settings
 manifest.xml              HALs we provide
 compatibility_matrix.xml  HALs we use
 bootimg/                  boot image rule, dtbtool, ramdisk padding
-rootdir/                  init.sc7727s.rc, init.sc7727s.usb.rc, ueventd.sc7727s.rc
-audio/                    audio.primary.sc7727s
-lights/                   android.hardware.light@2.0-service.sc7727s
-sensors/                  sensors.sc7727s (IIO)
+rootdir/                  init.sc8830.rc, init.sc8830.usb.rc, ueventd.sc8830.rc
+audio/                    audio.primary.sc8830
+lights/                   android.hardware.light@2.0-service.sc8830
+sensors/                  sensors.sc8830 (IIO)
 macaddr/                  sets this phone's Wi-Fi and Bluetooth addresses
 omx/                      libstagefrighthw and the hardware video components
 gbm_gralloc/              import plus video formats
@@ -102,4 +102,5 @@ proprietary/vendor/lib/                             libomx_*_hw_sprd.so
 3. Every property says in a comment what it is for.
 4. No `patches/` folder. If a patch to AOSP ever seems unavoidable, it is brought to you first with the alternatives (list in 15-RISKS.md).
 5. `sc7727s-common` contains neither `j13g` nor `J100H`.
-6. Commits are small, one topic each, and say how the change was tested.
+6. Modules and init files carry the platform name `sc8830` (O19). The old `hardware/sprd` has modules with the same names, so it must never be synced next to our trees.
+7. Commits are small, one topic each, and say how the change was tested.

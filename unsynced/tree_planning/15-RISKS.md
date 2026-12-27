@@ -48,4 +48,4 @@ If one of these fails, you get the options and decide.
 
 1. Allow the two sites in Claude's settings: at the last check they were still blocked for my workspace.
 2. For trial H: 10 minutes with Alpine on phone B. I will prepare a script.
-3. Your word before new repositories are created on GitHub.
+3. The two new repositories on GitHub, created empty: my session is not allowed to create any.

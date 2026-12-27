@@ -5,8 +5,8 @@
 | Health 2.0 | stock service; finds `battery` and `usb` in `power_supply` by itself | none |
 | Charging screen | stock `charger` | none |
 | Vibrator 1.0 | stock service and stock module, after K3 | none |
-| Lights 2.0 | `android.hardware.light@2.0-service.sc7727s`: backlight only. The phone has no notification light, the touch keys are not lit | about 100 lines |
-| Sensors 1.0 | stock service with our module `sensors.sc7727s`: accelerometer (K2HH) and proximity (CM36672P) through IIO | about 500 lines |
+| Lights 2.0 | `android.hardware.light@2.0-service.sc8830`: backlight only. The phone has no notification light, the touch keys are not lit | about 100 lines |
+| Sensors 1.0 | stock service with our module `sensors.sc8830`: accelerometer (K2HH) and proximity (CM36672P) through IIO | about 500 lines |
 | Keymaster | stock default service in software | none |
 | Gatekeeper | none; Android's software version steps in | none |
 | Power | none. `schedutil` decides alone | none |

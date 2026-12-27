@@ -60,7 +60,7 @@ Until step g, both drivers exist and a kernel option picks one, so TWRP is never
 
 ## K2: options for Android
 
-`arch/arm/configs/sprd_android.config`, on top of the normal configuration. Content: the list in 02, plus the command line `androidboot.hardware=sc7727s androidboot.selinux=permissive mem_sleep_default=s2idle`. It has to be built in, because S-Boot ignores the one in the boot image.
+`arch/arm/configs/sprd_android.config`, on top of the normal configuration. Content: the list in 02, plus the command line `androidboot.hardware=sc8830 androidboot.selinux=permissive mem_sleep_default=s2idle`. It has to be built in, because S-Boot ignores the one in the boot image.
 
 ## K3: vibrator
 

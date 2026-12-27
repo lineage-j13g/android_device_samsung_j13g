@@ -44,4 +44,4 @@ mka bacon
 
 ## If a build fails
 
-Send me the last 100 lines and `out/error.log`. To save time, the parts can be built one by one: `mka bootimage`, `mka libGLES_mesa`, `mka audio.primary.sc7727s`.
+Send me the last 100 lines and `out/error.log`. To save time, the parts can be built one by one: `mka bootimage`, `mka libGLES_mesa`, `mka audio.primary.sc8830`.

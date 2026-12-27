@@ -32,10 +32,10 @@ SD card: as removable storage through vold, vfat and exFAT.
 
 ## init
 
-* `init.sc7727s.rc`: modules, permissions of our device nodes, zram, module order.
-* `init.sc7727s.usb.rc`: USB modes.
+* `init.sc8830.rc`: modules, permissions of our device nodes, zram, module order.
+* `init.sc8830.usb.rc`: USB modes.
 * `init.j13g.rc`: this board only.
-* `ueventd.sc7727s.rc`: owners of `/dev/dri/*`, `/dev/snd/*`, `/dev/sprd_vsp`, IIO, LEDs.
+* `ueventd.sc8830.rc`: owners of `/dev/dri/*`, `/dev/snd/*`, `/dev/sprd_vsp`, IIO, LEDs.
 * Everything is started by HAL files in `/vendor/etc/init`, not by scripts.
 
 Modules are loaded by init in a fixed order (GPU, sound, Wi-Fi, Bluetooth, video). What Android always needs can be built in instead; decided in P3.

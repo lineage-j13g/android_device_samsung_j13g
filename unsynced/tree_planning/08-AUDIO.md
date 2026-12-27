@@ -8,7 +8,7 @@ Mixer names are readable (`Speaker Switch`, `Headphone Switch`, `ADCL Mixer Main
 
 ## HAL
 
-AOSP has no general audio HAL for a tinyalsa card with a mixer. So we write `audio.primary.sc7727s` in `sc7727s-common/audio`, based on the plain tinyalsa HALs that Google publishes for reference boards:
+AOSP has no general audio HAL for a tinyalsa card with a mixer. So we write `audio.primary.sc8830` in `sc7727s-common/audio`, based on the plain tinyalsa HALs that Google publishes for reference boards:
 
 * one playback stream, 48 kHz stereo, one capture stream
 * routes through `libaudioroute` and a `mixer_paths.xml` in the device tree
