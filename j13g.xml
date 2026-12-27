@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <remote name="j13g" fetch="https://github.com/lineage-j13g" revision="refs/heads/lineage-16.0-4.19" />
+  <project path="device/samsung/j13g" name="android_device_samsung_j13g" remote="j13g" />
+  <project path="hardware/sprd/sc7727s-common" name="android_hardware_sprd_sc7727s-common" remote="j13g" />
+  <project path="kernel/samsung/j13g" name="android_kernel_samsung_j13g" remote="j13g" revision="refs/heads/android-4.19" clone-depth="1" />
+</manifest>

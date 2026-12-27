@@ -1,0 +1,13 @@
+#
+# Copyright (C) 2026 The LineageOS Project
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# For the tool that makes the installable zip, not for Android.
+#
+# There is no line for RECOVERY, on purpose: with one, the build would add a
+# script to the system that can replace the phone's TWRP.
+/dev/block/platform/sprd-sdhci.3/by-name/KERNEL   /boot       emmc   defaults                                     defaults
+/dev/block/platform/sprd-sdhci.3/by-name/system   /system     ext4   ro                                           wait
+/dev/block/platform/sprd-sdhci.3/by-name/userdata /data       ext4   noatime,nosuid,nodev                         wait,check
+/dev/block/platform/sprd-sdhci.3/by-name/CSC      /cache      ext4   noatime,nosuid,nodev                         wait,check

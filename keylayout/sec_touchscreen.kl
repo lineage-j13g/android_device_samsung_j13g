@@ -1,0 +1,9 @@
+#
+# Copyright (C) 2026 The LineageOS Project
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# The two touch keys below the screen.  VIRTUAL: they vibrate, and a finger
+# that slides down from the screen does not press them.
+key 254   APP_SWITCH        VIRTUAL
+key 158   BACK              VIRTUAL

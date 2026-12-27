@@ -1,0 +1,20 @@
+#
+# Copyright (C) 2026 The LineageOS Project
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Internal storage of the SM-J100H.  Only the partitions that Android needs.
+# efs holds the IMEI and the addresses: read only, not even its journal is
+# replayed.  prodnv, MODEM* and all *nv* partitions are never mounted.
+#
+# <src>                                           <mnt_point> <type> <mnt_flags and options>                      <fs_mgr_flags>
+/dev/block/platform/sprd-sdhci.3/by-name/system   /system     ext4   ro,noatime                                   wait
+/dev/block/platform/sprd-sdhci.3/by-name/userdata /data       ext4   noatime,nosuid,nodev,noauto_da_alloc         wait,check,formattable,quota,reservedsize=16M
+/dev/block/platform/sprd-sdhci.3/by-name/CSC      /cache      ext4   noatime,nosuid,nodev,noauto_da_alloc         wait,check,formattable
+/dev/block/platform/sprd-sdhci.3/by-name/efs      /efs        ext4   ro,noatime,nosuid,nodev,noexec,noload        wait,nofail
+
+# SD card, managed by vold
+/devices/platform/sprd-sdhci.0/mmc_host/mmc1*     auto        auto   defaults                                     voldmanaged=sdcard1:auto
+
+# Compressed memory, three quarters of the 512 MB
+/dev/block/zram0                                  none        swap   defaults                                     zramsize=402653184

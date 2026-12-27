@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2026 The LineageOS Project
+
+    SPDX-License-Identifier: Apache-2.0
+
+    What the SM-J100H has and Android can use today.  Wi-Fi, Bluetooth and
+    the sensors get their lines together with their HALs.  Telephony is
+    declared because the system is to look like a phone: calls, emergency
+    calls included, do NOT work.
+-->
+<permissions>
+    <feature name="android.hardware.audio.output" />
+    <feature name="android.hardware.faketouch" />
+    <feature name="android.hardware.microphone" />
+    <feature name="android.hardware.screen.portrait" />
+    <feature name="android.hardware.screen.landscape" />
+    <feature name="android.hardware.telephony" />
+    <feature name="android.hardware.telephony.gsm" />
+    <feature name="android.hardware.touchscreen" />
+    <feature name="android.hardware.touchscreen.multitouch" />
+    <feature name="android.hardware.touchscreen.multitouch.distinct" />
+
+    <feature name="android.software.app_widgets" />
+    <feature name="android.software.autofill" />
+    <feature name="android.software.backup" />
+    <feature name="android.software.companion_device_setup" />
+    <feature name="android.software.connectionservice" />
+    <feature name="android.software.cts" />
+    <feature name="android.software.device_admin" />
+    <feature name="android.software.home_screen" />
+    <feature name="android.software.input_methods" />
+    <feature name="android.software.print" />
+</permissions>
