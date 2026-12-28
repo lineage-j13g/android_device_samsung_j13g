@@ -51,10 +51,12 @@ PRODUCT_COPY_FILES += \
 # the sensor's modes for preview and photo.  Sensor sizes and the front camera's
 # focal length are estimates.  The back camera's 1280x720 gives no picture.
 PRODUCT_PROPERTY_OVERRIDES += \
-    ro.vendor.camera.0=back,90,3.31,3.63x2.72,640x480,2592x1944 \
+    ro.vendor.camera.0=back,90,3.31,3.63x2.72,640x480,2592x1944,focus,light \
     ro.vendor.camera.1=front,270,2.42,2.80x2.10,640x480,1600x1200
 
 PRODUCT_COPY_FILES += \
     device/samsung/j13g/configs/media_profiles_V1_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_profiles_V1_0.xml \
     frameworks/native/data/etc/android.hardware.camera.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.xml \
+    frameworks/native/data/etc/android.hardware.camera.autofocus.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.autofocus.xml \
+    frameworks/native/data/etc/android.hardware.camera.flash-autofocus.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.flash-autofocus.xml \
     frameworks/native/data/etc/android.hardware.camera.front.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.front.xml
