@@ -1,0 +1,9 @@
+#
+# Copyright (C) 2026 The LineageOS Project
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# Without this, Android takes KEY_HOME for the key that moves a cursor to the
+# start of a line, as on a PC keyboard.
+key 102   HOME
+key 115   VOLUME_UP

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (C) 2026 The LineageOS Project
+
+    SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Home (1), Back (2), App switch (16) and volume (64) -->
+    <integer name="config_deviceHardwareKeys">83</integer>
+
+    <!-- Home and volume may wake the phone, if the settings say so -->
+    <integer name="config_deviceHardwareWakeKeys">65</integer>
+</resources>
