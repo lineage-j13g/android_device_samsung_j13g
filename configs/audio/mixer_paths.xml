@@ -5,10 +5,11 @@
     SPDX-License-Identifier: Apache-2.0
 
     How the sound chip is wired in the SM-J100H.  The first block is the state
-    when nothing plays or records.  Volumes stay at the driver's settings,
-    which were tried on the phone.
+    when nothing plays or records.  Other volumes stay at the driver's
+    settings, which were tried on the phone.
 -->
 <mixer>
+    <ctl name="Capture Volume" value="24" />
     <ctl name="Speaker Switch" value="0" />
     <ctl name="Earpiece Switch" value="0" />
     <ctl name="Headphone Switch" value="0" />
@@ -29,12 +30,15 @@
         <ctl name="Headphone Switch" value="1" />
     </path>
 
+    <!-- the main microphone's level of the stock firmware; the HAL adds more -->
     <path name="main-mic">
+        <ctl name="Capture Volume" value="43" />
         <ctl name="ADCL Mixer Main Mic Switch" value="1" />
         <ctl name="ADCR Mixer Main Mic Switch" value="1" />
     </path>
 
     <path name="headset-mic">
+        <ctl name="Capture Volume" value="24" />
         <ctl name="ADCL Mixer Headset Mic Switch" value="1" />
         <ctl name="ADCR Mixer Headset Mic Switch" value="1" />
     </path>
